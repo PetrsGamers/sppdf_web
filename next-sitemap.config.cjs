@@ -3,7 +3,6 @@ const SITE_URL =
   process.env.VERCEL_PROJECT_PRODUCTION_URL ||
   'https://example.com'
 
-// The site's own pages. Template routes (/posts, /search, /[slug]) are left out of the sitemap.
 const SITE_PATHS = ['/', '/aboutus', '/calendar']
 
 /** @type {import('next-sitemap').IConfig} */

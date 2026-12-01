@@ -7,6 +7,7 @@ import * as migration_20261201_121800_join_modal from './20261201_121800_join_mo
 import * as migration_20261201_124225_milestone_photos from './20261201_124225_milestone_photos';
 import * as migration_20261201_125033_homepage_link_defaults from './20261201_125033_homepage_link_defaults';
 import * as migration_20261201_155758_tadeas_feedback from './20261201_155758_tadeas_feedback';
+import * as migration_20261201_202154_remove_template_collections from './20261201_202154_remove_template_collections';
 
 export const migrations = [
   {
@@ -52,6 +53,11 @@ export const migrations = [
   {
     up: migration_20261201_155758_tadeas_feedback.up,
     down: migration_20261201_155758_tadeas_feedback.down,
-    name: '20261201_155758_tadeas_feedback'
+    name: '20261201_155758_tadeas_feedback',
+  },
+  {
+    up: migration_20261201_202154_remove_template_collections.up,
+    down: migration_20261201_202154_remove_template_collections.down,
+    name: '20261201_202154_remove_template_collections'
   },
 ];

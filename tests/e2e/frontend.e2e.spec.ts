@@ -108,16 +108,9 @@ test.describe('Frontend', () => {
     expect(xml).not.toContain('/search')
   })
 
-  test('template collections are closed to anonymous API reads', async ({ request }) => {
-    for (const slug of ['pages', 'posts', 'categories', 'forms', 'search', 'redirects']) {
-      const response = await request.get(`http://localhost:3000/api/${slug}`)
-      expect(response.status(), slug).toBe(200)
-      expect((await response.json()).totalDocs, slug).toBe(0)
-    }
-    for (const slug of ['header', 'footer']) {
-      expect((await request.get(`http://localhost:3000/api/globals/${slug}`)).status(), slug).toBe(
-        403,
-      )
+  test('removed template pages and APIs answer 404', async ({ request }) => {
+    for (const path of ['/posts', '/search', '/next/preview', '/api/posts', '/api/pages']) {
+      expect((await request.get(`http://localhost:3000${path}`)).status(), path).toBe(404)
     }
     expect((await request.get('http://localhost:3000/api/events')).status()).toBe(200)
   })
