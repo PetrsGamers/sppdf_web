@@ -6,6 +6,21 @@ import { findTwin, formatDuration, TIME_ZONE, toSlug } from './eventSources'
 const CALENDAR_ID = 'sppdfmuni@gmail.com'
 
 /**
+ * Events the association marks as internal in Google Calendar ("interní", "interni" or "internal"
+ * in the title or description) stay off the website. Whole words only, so "International students"
+ * still shows.
+ */
+export function isInternal(
+  event: Pick<calendar_v3.Schema$Event, 'summary' | 'description'>,
+): boolean {
+  const text = `${event.summary ?? ''} ${event.description ?? ''}`
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+  return /\b(internal|interni)\b/.test(text)
+}
+
+/**
  * Fetches all upcoming events, following pagination so that the
  * "remove events no longer in Google" step below only runs on a complete list.
  */
@@ -50,8 +65,8 @@ export const syncGoogleCalendarHandler: TaskHandler<'syncGoogleCalendar'> = asyn
     if (!event.id || !event.summary) continue
     if (event.status === 'cancelled') continue
 
-    // Skip internal events
-    if (event.description?.toLowerCase().includes('internal')) continue
+    // Not added to seenGoogleIds, so an internal event that was published before gets unpublished.
+    if (isInternal(event)) continue
 
     const startDateTime = event.start?.dateTime || event.start?.date
     if (!startDateTime) continue
@@ -181,7 +196,9 @@ export const syncGoogleCalendarHandler: TaskHandler<'syncGoogleCalendar'> = asyn
       }
     }
   } catch (error) {
-    payload.logger.error(`Google Calendar sync: failed to unpublish removed events: ${String(error)}`)
+    payload.logger.error(
+      `Google Calendar sync: failed to unpublish removed events: ${String(error)}`,
+    )
   }
 
   // Pages showing events use time-based revalidation (see src/app/(landing)), because

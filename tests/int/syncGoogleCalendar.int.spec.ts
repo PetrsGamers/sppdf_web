@@ -14,7 +14,19 @@ vi.mock('googleapis', () => ({
   },
 }))
 
-const { syncGoogleCalendarHandler } = await import('@/jobs/syncGoogleCalendar')
+const { isInternal, syncGoogleCalendarHandler } = await import('@/jobs/syncGoogleCalendar')
+
+describe('isInternal', () => {
+  it('recognises internal events in Czech or English, with or without accents, as whole words', () => {
+    expect(isInternal({ summary: 'sběr stromky', description: 'interni' })).toBe(true)
+    expect(isInternal({ summary: 'Schůze výboru (INTERNÍ)' })).toBe(true)
+    expect(isInternal({ summary: 'Teambuilding', description: 'Internal only' })).toBe(true)
+    expect(
+      isInternal({ summary: 'Erasmus picnic', description: 'International students welcome' }),
+    ).toBe(false)
+    expect(isInternal({ summary: 'Beerpong' })).toBe(false)
+  })
+})
 
 describe('syncGoogleCalendarHandler with Facebook as the primary source', () => {
   let payload: Payload
@@ -76,14 +88,29 @@ describe('syncGoogleCalendarHandler with Facebook as the primary source', () => 
   it('links instead of duplicating, leaves Facebook data alone and still adds Google-only events', async () => {
     googleItems.items = [
       // Same day and start time as the Facebook-only event, different title.
-      { id: 'test-sync-g-1', summary: 'Herní večer', start: { dateTime: '2030-11-24T19:00:00+01:00' } },
-      { id: 'test-sync-g-2', summary: 'Title from Google', start: { dateTime: '2030-11-25T19:00:00+01:00' } },
-      { id: 'test-sync-g-3', summary: 'Jen v Google Kalendáři', start: { dateTime: '2030-11-26T19:00:00+01:00' } },
+      {
+        id: 'test-sync-g-1',
+        summary: 'Herní večer',
+        start: { dateTime: '2030-11-24T19:00:00+01:00' },
+      },
+      {
+        id: 'test-sync-g-2',
+        summary: 'Title from Google',
+        start: { dateTime: '2030-11-25T19:00:00+01:00' },
+      },
+      {
+        id: 'test-sync-g-3',
+        summary: 'Jen v Google Kalendáři',
+        start: { dateTime: '2030-11-26T19:00:00+01:00' },
+      },
     ]
     await run()
 
     const facebookOnly = await payload.findByID({ collection: 'events', id: facebookOnlyId })
-    expect(facebookOnly).toMatchObject({ title: 'FB GAMENIGHT', googleCalendarEventId: 'test-sync-g-1' })
+    expect(facebookOnly).toMatchObject({
+      title: 'FB GAMENIGHT',
+      googleCalendarEventId: 'test-sync-g-1',
+    })
     const copies = await payload.count({
       collection: 'events',
       where: { title: { equals: 'Herní večer' } },
@@ -97,7 +124,25 @@ describe('syncGoogleCalendarHandler with Facebook as the primary source', () => 
       collection: 'events',
       where: { googleCalendarEventId: { equals: 'test-sync-g-3' } },
     })
-    expect(googleOnly.docs[0]).toMatchObject({ title: 'Jen v Google Kalendáři', _status: 'published' })
+    expect(googleOnly.docs[0]).toMatchObject({
+      title: 'Jen v Google Kalendáři',
+      _status: 'published',
+    })
+  })
+
+  it('unpublishes an event once it is marked internal in Google Calendar', async () => {
+    const event = {
+      id: 'test-sync-g-3',
+      summary: 'Jen v Google Kalendáři',
+      start: { dateTime: '2030-11-26T19:00:00+01:00' },
+    }
+    googleItems.items = [{ ...event, description: 'Interní' }]
+    await run()
+    const internal = await payload.find({
+      collection: 'events',
+      where: { googleCalendarEventId: { equals: 'test-sync-g-3' } },
+    })
+    expect(internal.docs[0]._status).toBe('draft')
   })
 
   it('does not unpublish Facebook events that are missing from Google Calendar', async () => {
