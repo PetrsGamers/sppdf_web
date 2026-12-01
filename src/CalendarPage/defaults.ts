@@ -5,11 +5,11 @@ export const calendarDefaults = {
     registerButtonLabel: 'Registrovat se',
     facebookButtonLabel: 'Zúčastním se',
     defaultRegistrationUrl: '',
-    selectDayText: 'Vyberte den v kalendáři pro zobrazení událostí.',
+    selectDayText: 'Vyber si den v kalendáři.',
     noEventsText: 'Na {datum} nejsou plánovány žádné události.',
   },
   seo: {
-    title: 'Kalendář akcí | SPPDF',
+    title: 'Kalendář akcí | SP-PDF',
     description: '',
   },
 } as const

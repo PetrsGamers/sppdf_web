@@ -6,6 +6,7 @@ import type { Event, LandingPage } from '@/payload-types'
 import { landingDefaults } from '@/LandingPage/defaults'
 
 import { calendarEventHref } from '../_lib/calendarLink'
+import { stripEmoji } from '../_lib/stripEmoji'
 
 type Props = {
   events: Event[]
@@ -59,7 +60,8 @@ export function CalendarSection({ events, texts, renderedAt }: Props) {
 
   const [page, setPage] = useState(() => getInitialPage(events, pageSize, new Date(renderedAt)))
   const [activeId, setActiveId] = useState<number | 'end-card' | null>(
-    () => events[getInitialPage(events, pageSize, new Date(renderedAt)) * pageSize]?.id ?? 'end-card',
+    () =>
+      events[getInitialPage(events, pageSize, new Date(renderedAt)) * pageSize]?.id ?? 'end-card',
   )
 
   // The page may be served from cache rendered on an earlier day: re-pick the start page
@@ -79,8 +81,8 @@ export function CalendarSection({ events, texts, renderedAt }: Props) {
   }
 
   return (
-    <section className="py-24 max-w-7xl mx-auto px-6">
-      <div className="mb-16 flex flex-col md:flex-row md:items-end justify-between gap-6">
+    <section className="py-16 max-w-7xl mx-auto px-6">
+      <div className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="max-w-2xl">
           <h2 className="text-4xl md:text-5xl font-black font-headline tracking-tight mb-4 text-on-surface">
             {heading}
@@ -120,17 +122,14 @@ export function CalendarSection({ events, texts, renderedAt }: Props) {
                 key="end-card"
                 onMouseEnter={() => setActiveId('end-card')}
                 onMouseLeave={() => setActiveId(items[page * pageSize]?.id ?? null)}
-                className={`bg-white rounded-[2rem] p-8 flex flex-col justify-center items-center text-center border transition-all duration-300 min-h-[320px] ${
-                  isActive ? 'shadow-xl border-primary/20 scale-[1.02]' : 'shadow-sm border-stone-100'
+                className={`bg-white rounded-[2rem] p-8 flex flex-col justify-center items-center text-center border transition-all duration-300 min-h-[260px] ${
+                  isActive
+                    ? 'shadow-xl border-primary/20 scale-[1.02]'
+                    : 'shadow-sm border-stone-100'
                 }`}
               >
-                <span
-                  className={`material-symbols-outlined text-5xl mb-4 transition-colors duration-300 ${isActive ? 'text-primary' : 'text-stone-200'}`}
-                >
-                  celebration
-                </span>
                 <h3
-                  className={`text-xl font-black font-headline tracking-tighter mb-2 transition-colors duration-300 ${isActive ? 'text-primary' : 'text-on-surface'}`}
+                  className={`text-xl font-extrabold font-headline tracking-tight mb-2 transition-colors duration-300 ${isActive ? 'text-primary' : 'text-on-surface'}`}
                 >
                   {endCardTitle}
                 </h3>
@@ -152,7 +151,7 @@ export function CalendarSection({ events, texts, renderedAt }: Props) {
               onMouseEnter={() => setActiveId(event.id)}
               onMouseLeave={() => setActiveId(items[page * pageSize]?.id ?? null)}
               onFocus={() => setActiveId(event.id)}
-              className={`bg-white rounded-[2rem] p-8 flex flex-col justify-between border transition-all duration-300 min-h-[320px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+              className={`bg-white rounded-[2rem] p-8 flex flex-col justify-between border transition-all duration-300 min-h-[260px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 isActive ? 'shadow-xl border-primary/20 scale-[1.02]' : 'shadow-sm border-stone-100'
               }`}
             >
@@ -175,30 +174,15 @@ export function CalendarSection({ events, texts, renderedAt }: Props) {
                   </div>
                 )}
                 <h3
-                  className={`text-2xl font-black font-headline mb-4 tracking-tighter transition-colors duration-300 ${isActive ? 'text-primary' : 'text-on-surface'}`}
+                  className={`text-2xl font-extrabold font-headline mb-4 tracking-tight transition-colors duration-300 ${isActive ? 'text-primary' : 'text-on-surface'}`}
                 >
-                  {event.title}
+                  {stripEmoji(event.title)}
                 </h3>
-                <div className="flex flex-wrap items-center gap-4 text-stone-500 font-bold text-sm">
-                  {event.location && (
-                    <div className="flex items-center gap-2">
-                      <span className="material-symbols-outlined text-base">location_on</span>
-                      {event.location}
-                    </div>
-                  )}
-                  {event.time && (
-                    <div className="flex items-center gap-2">
-                      <span className="material-symbols-outlined text-base">schedule</span>
-                      {event.time}
-                    </div>
-                  )}
-                  {!event.location && !event.time && event.duration && (
-                    <div className="flex items-center gap-2">
-                      <span className="material-symbols-outlined text-base">event</span>
-                      {event.duration}
-                    </div>
-                  )}
-                </div>
+                {(event.location || event.time || event.duration) && (
+                  <p className="text-stone-500 font-bold text-sm">
+                    {[event.location, event.time || event.duration].filter(Boolean).join(' · ')}
+                  </p>
+                )}
               </div>
             </Link>
           )
@@ -208,7 +192,7 @@ export function CalendarSection({ events, texts, renderedAt }: Props) {
       <div className="mt-6">
         <div className="bg-stone-900 rounded-[2rem] p-8 flex flex-col md:flex-row items-center justify-between border border-stone-800 hover:bg-stone-950 transition-all">
           <div className="text-center md:text-left mb-6 md:mb-0">
-            <h3 className="text-2xl md:text-3xl font-black text-white font-headline tracking-tighter">
+            <h3 className="text-2xl md:text-3xl font-extrabold text-white font-headline tracking-tight">
               {ctaHeading}
             </h3>
             {ctaText && <p className="text-stone-400">{ctaText}</p>}
@@ -216,12 +200,9 @@ export function CalendarSection({ events, texts, renderedAt }: Props) {
           {ctaButtonLabel && (
             <Link
               href={ctaButtonLink}
-              className="inline-flex items-center gap-3 bg-white text-stone-900 px-8 py-4 rounded-xl font-headline font-extrabold text-lg hover:bg-primary hover:text-white transition-all active:scale-95"
+              className="bg-white text-stone-900 px-8 py-4 rounded-xl font-headline font-extrabold text-lg hover:bg-primary hover:text-white transition-all active:scale-95"
             >
               {ctaButtonLabel}
-              <span aria-hidden="true" className="material-symbols-outlined">
-                calendar_month
-              </span>
             </Link>
           )}
         </div>

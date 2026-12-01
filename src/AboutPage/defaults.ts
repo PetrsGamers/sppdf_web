@@ -6,9 +6,9 @@ import { JOIN_LINK } from '@/LandingPage/defaults'
  */
 export const aboutDefaults = {
   intro: {
-    badge: 'Kdo jsme',
+    badge: '',
     headline: 'O {{nás}}',
-    text: 'Jsme Spolek přátel pedagogické fakulty MUNI, banda studentů, kteří se podílejí na rozvoji Pedagogické fakulty MUNI a Brna. Pořádáme akce pro studenty, reprezentační ples fakulty a benefiční akce pro neziskové organizace.',
+    text: 'Jsme Spolek přátel Pedagogické fakulty MUNI, banda studentů, kteří se podílejí na rozvoji Pedagogické fakulty MUNI a Brna. Pořádáme akce pro studenty, reprezentační ples fakulty a benefiční akce pro neziskové organizace.',
     storyLinkLabel: 'Náš příběh',
   },
   features: {
@@ -44,9 +44,9 @@ export const aboutDefaults = {
       },
       {
         year: '2023',
-        title: 'Pivní stezka a charitativní turnaj',
+        title: 'První pivní stezka',
         description:
-          'Uspořádali jsme první Brněnskou pivní stezku a se spolkem FUKS charitativní fotbalový turnaj, jehož výtěžek šel Nadačnímu fondu Emil.',
+          'Uspořádali jsme první Brněnskou pivní stezku, ze které je dnes každoroční tradice, a rozjeli turnaje v deskových hrách, třeba Výbušná koťátka.',
       },
       {
         year: '2024',
@@ -70,8 +70,7 @@ export const aboutDefaults = {
   },
   team: {
     heading: 'Náš {{tým}}',
-    description:
-      'Poznejte lidi, kteří stojí za chodem spolku a organizují aktivity pro celou fakultu.',
+    description: 'Poznej lidi, kteří spolek vedou.',
   },
   cta: {
     heading: 'Chceš chystat akce s námi?',
@@ -82,7 +81,7 @@ export const aboutDefaults = {
     secondaryLink: '/calendar',
   },
   seo: {
-    title: 'O nás | SPPDF',
+    title: 'O nás | SP-PDF',
     description: '',
   },
 } as const

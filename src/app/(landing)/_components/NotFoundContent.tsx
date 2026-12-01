@@ -16,7 +16,7 @@ export async function NotFoundContent() {
   return (
     <main className="pt-40 pb-28 md:pt-48 md:pb-36">
       <div className="max-w-3xl mx-auto px-6 text-center">
-        <h1 className="text-6xl md:text-8xl font-black font-headline leading-[0.9] tracking-tighter text-on-surface mb-6">
+        <h1 className="text-6xl md:text-8xl font-black font-headline leading-[0.9] tracking-tight text-on-surface mb-6">
           {heading}
         </h1>
         {text && <p className="text-xl text-on-surface-variant mb-10">{text}</p>}

@@ -11,7 +11,7 @@ type Props = {
 export function LandingHero({ hero }: Props) {
   const badge = hero?.badge ?? D.hero.badge
   const headline = hero?.headline ?? D.hero.headline
-  const subtitle = hero?.subtitle ?? ''
+  const subtitle = hero?.subtitle ?? D.hero.subtitle
   const ctaPrimaryLabel = hero?.ctaPrimary?.label ?? D.hero.ctaPrimary.label
   const ctaPrimaryLink = hero?.ctaPrimary?.link || D.hero.ctaPrimary.link
   const ctaSecondaryLabel = hero?.ctaSecondary?.label ?? D.hero.ctaSecondary.label
@@ -22,27 +22,18 @@ export function LandingHero({ hero }: Props) {
   const imageAlt = image?.alt || D.hero.imageAlt
 
   return (
-    <header className="relative pt-32 pb-20 md:pt-48 md:pb-32 overflow-hidden bg-stone-50/50">
+    <header className="relative pt-28 pb-12 md:pt-36 md:pb-16 overflow-hidden bg-stone-50/50">
       <div className="absolute top-0 right-0 -z-10 w-1/2 h-full opacity-5 blur-3xl bg-primary rounded-full transform translate-x-1/4 -translate-y-1/4" />
-      <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-        <div className="space-y-8">
+      <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div className="lg:col-span-5 space-y-6">
           {badge && (
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container text-sm font-bold tracking-wide uppercase">
-              <span
-                aria-hidden="true"
-                className="material-symbols-outlined text-sm"
-                style={{ fontVariationSettings: "'FILL' 1" }}
-              >
-                favorite
-              </span>
-              {badge}
-            </div>
+            <p className="text-sm font-bold tracking-wide uppercase text-primary">{badge}</p>
           )}
-          <h1 className="text-6xl md:text-8xl font-black font-headline leading-[0.9] tracking-tighter text-on-surface">
+          <h1 className="text-5xl md:text-7xl font-black font-headline leading-[0.95] tracking-tight text-on-surface">
             {renderHighlighted(headline)}
           </h1>
           {subtitle && (
-            <p className="text-xl md:text-2xl text-on-surface-variant max-w-xl leading-relaxed">
+            <p className="text-lg md:text-xl text-on-surface-variant max-w-xl leading-relaxed">
               {subtitle}
             </p>
           )}
@@ -50,12 +41,9 @@ export function LandingHero({ hero }: Props) {
             {ctaPrimaryLabel && (
               <a
                 href={ctaPrimaryLink}
-                className="hero-gradient text-on-primary px-8 py-4 rounded-xl font-headline font-extrabold text-lg flex items-center gap-2 transition-transform hover:-translate-y-1 active:scale-95 shadow-xl shadow-primary/20"
+                className="hero-gradient text-on-primary px-8 py-4 rounded-xl font-headline font-extrabold text-lg transition-transform hover:-translate-y-1 active:scale-95 shadow-xl shadow-primary/20"
               >
                 {ctaPrimaryLabel}
-                <span aria-hidden="true" className="material-symbols-outlined">
-                  arrow_forward
-                </span>
               </a>
             )}
             {ctaSecondaryLabel && (
@@ -68,7 +56,7 @@ export function LandingHero({ hero }: Props) {
             )}
           </div>
         </div>
-        <div className="relative group">
+        <div className="relative group lg:col-span-7">
           <div className="absolute -inset-4 bg-primary/5 rounded-[2rem] transform rotate-3 transition-transform group-hover:rotate-6" />
           <img
             alt={imageAlt}
@@ -79,7 +67,7 @@ export function LandingHero({ hero }: Props) {
             height={image?.height ?? undefined}
             src={imageUrl}
             srcSet={mediaSrcSet(image)}
-            sizes="(min-width: 1024px) 50vw, 100vw"
+            sizes="(min-width: 1024px) 58vw, 100vw"
           />
         </div>
       </div>

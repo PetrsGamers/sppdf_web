@@ -47,7 +47,7 @@ const BeforeDashboard: React.FC = () => {
   return (
     <div className={baseClass}>
       <Banner className={`${baseClass}__banner`} type="success">
-        <h4>Vítejte v administraci webu SPPDF</h4>
+        <h4>Vítejte v administraci webu SP-PDF</h4>
       </Banner>
       <p>
         Tady upravíte veškerý obsah webu. Po kliknutí na <strong>Uložit</strong> (u akcí{' '}

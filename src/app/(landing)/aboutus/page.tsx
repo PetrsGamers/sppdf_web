@@ -100,22 +100,13 @@ export default async function AboutPage() {
   return (
     <>
       {/* Hero */}
-      <header className="relative pt-32 pb-20 md:pt-48 md:pb-28 overflow-hidden bg-stone-50/50">
+      <header className="relative pt-28 pb-12 md:pt-36 md:pb-16 overflow-hidden bg-stone-50/50">
         <div className="absolute top-0 right-0 -z-10 w-1/2 h-full opacity-5 blur-3xl bg-primary rounded-full transform translate-x-1/4 -translate-y-1/4" />
         <div className="max-w-4xl mx-auto px-6 text-center">
           {badge && (
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container text-sm font-bold tracking-wide uppercase mb-8">
-              <span
-                aria-hidden="true"
-                className="material-symbols-outlined text-sm"
-                style={{ fontVariationSettings: "'FILL' 1" }}
-              >
-                groups
-              </span>
-              {badge}
-            </div>
+            <p className="text-sm font-bold tracking-wide uppercase text-primary mb-6">{badge}</p>
           )}
-          <h1 className="text-6xl md:text-8xl font-black font-headline leading-[0.9] tracking-tighter text-on-surface mb-6">
+          <h1 className="text-5xl md:text-7xl font-black font-headline leading-[0.95] tracking-tight text-on-surface mb-6">
             {renderHighlighted(headline)}
           </h1>
           {introText && (
@@ -124,15 +115,12 @@ export default async function AboutPage() {
             </p>
           )}
           {storyLinkLabel && milestones.length > 0 && (
-            <div className="mt-8">
+            <div className="mt-6">
               <a
                 href="#historie"
-                className="inline-flex items-center gap-2 text-primary font-bold font-headline hover:gap-4 transition-all"
+                className="text-primary font-bold font-headline underline-offset-4 hover:underline"
               >
                 {storyLinkLabel}
-                <span aria-hidden="true" className="material-symbols-outlined">
-                  arrow_downward
-                </span>
               </a>
             </div>
           )}
@@ -141,7 +129,7 @@ export default async function AboutPage() {
 
       {/* Three-column features */}
       {features.length > 0 && (
-        <section className="py-24 bg-surface-container-low">
+        <section className="py-16 bg-surface-container-low">
           <div className="max-w-7xl mx-auto px-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {features.map((feature, i) => (
@@ -149,16 +137,8 @@ export default async function AboutPage() {
                   key={feature.id ?? i}
                   className="bg-white rounded-[2rem] p-10 shadow-sm border border-stone-100 hover:shadow-xl hover:border-primary/20 transition-all duration-300"
                 >
-                  <div className="inline-block p-4 bg-primary/10 rounded-2xl mb-6">
-                    <span
-                      aria-hidden="true"
-                      className="material-symbols-outlined text-primary text-4xl"
-                      style={{ fontVariationSettings: "'FILL' 1" }}
-                    >
-                      {feature.icon}
-                    </span>
-                  </div>
-                  <h3 className="text-2xl font-black font-headline tracking-tighter mb-4">
+                  <div aria-hidden="true" className="w-10 h-1.5 rounded-full bg-primary mb-6" />
+                  <h3 className="text-2xl font-extrabold font-headline tracking-tight mb-4">
                     {feature.title}
                   </h3>
                   {feature.description && (
@@ -173,9 +153,9 @@ export default async function AboutPage() {
 
       {/* Timeline "Naše historie" */}
       {milestones.length > 0 && (
-        <section id="historie" className="py-24 scroll-mt-24">
+        <section id="historie" className="py-16 scroll-mt-24">
           <div className="max-w-4xl mx-auto px-6">
-            <h2 className="text-4xl md:text-5xl font-black font-headline tracking-tight mb-16 text-center text-on-surface">
+            <h2 className="text-4xl md:text-5xl font-black font-headline tracking-tight mb-10 text-center text-on-surface">
               {renderHighlighted(historyHeading)}
             </h2>
             <div className="relative">
@@ -188,7 +168,7 @@ export default async function AboutPage() {
                 return (
                   <div
                     key={milestone.id ?? i}
-                    className={`relative flex items-start mb-16 last:mb-0 ${
+                    className={`relative flex items-start mb-10 last:mb-0 ${
                       i % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'
                     }`}
                   >
@@ -204,7 +184,7 @@ export default async function AboutPage() {
                       <span className="text-sm font-black text-primary font-headline tracking-widest uppercase">
                         {milestone.year}
                       </span>
-                      <h3 className="text-2xl font-black font-headline tracking-tighter mt-1 mb-2">
+                      <h3 className="text-2xl font-extrabold font-headline tracking-tight mt-1 mb-2">
                         {milestone.title}
                       </h3>
                       {milestone.description && (
@@ -238,9 +218,9 @@ export default async function AboutPage() {
 
       {/* Team "Náš tým" – hidden until at least one member exists in "Členové týmu" */}
       {teamMembers.length > 0 && (
-        <section className="py-24 bg-surface-container-low">
+        <section className="py-16 bg-surface-container-low">
           <div className="max-w-7xl mx-auto px-6">
-            <div className="text-center mb-16">
+            <div className="text-center mb-10">
               <h2 className="text-4xl md:text-5xl font-black font-headline tracking-tight mb-4 text-on-surface">
                 {renderHighlighted(teamHeading)}
               </h2>
@@ -278,7 +258,7 @@ export default async function AboutPage() {
                         </span>
                       </div>
                     )}
-                    <h3 className="text-lg font-black font-headline tracking-tight">
+                    <h3 className="text-lg font-extrabold font-headline tracking-tight">
                       {member.name}
                     </h3>
                     <p className="text-sm text-on-surface-variant mt-1">{member.role}</p>
@@ -292,13 +272,13 @@ export default async function AboutPage() {
 
       {/* CTA */}
       {showCta && (
-        <section className="py-24">
+        <section className="py-16">
           <div className="max-w-4xl mx-auto px-6">
-            <div className="bg-stone-900 rounded-[2rem] p-12 md:p-16 text-center relative overflow-hidden">
+            <div className="bg-stone-900 rounded-[2rem] p-10 md:p-14 text-center relative overflow-hidden">
               <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent pointer-events-none" />
               <div className="relative z-10">
                 {ctaHeading && (
-                  <h2 className="text-3xl md:text-5xl font-black font-headline tracking-tighter text-white mb-4">
+                  <h2 className="text-3xl md:text-5xl font-black font-headline tracking-tight text-white mb-4">
                     {ctaHeading}
                   </h2>
                 )}
@@ -309,12 +289,9 @@ export default async function AboutPage() {
                   {ctaPrimaryLabel && (
                     <SmartLink
                       href={ctaPrimaryLink}
-                      className="hero-gradient text-on-primary px-8 py-4 rounded-xl font-headline font-extrabold text-lg flex items-center gap-2 transition-transform hover:-translate-y-1 active:scale-95 shadow-xl shadow-primary/20"
+                      className="hero-gradient text-on-primary px-8 py-4 rounded-xl font-headline font-extrabold text-lg transition-transform hover:-translate-y-1 active:scale-95 shadow-xl shadow-primary/20"
                     >
                       {ctaPrimaryLabel}
-                      <span aria-hidden="true" className="material-symbols-outlined">
-                        arrow_forward
-                      </span>
                     </SmartLink>
                   )}
                   {ctaSecondaryLabel && (

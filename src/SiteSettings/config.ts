@@ -45,7 +45,7 @@ export const SiteSettings: GlobalConfig = {
                     width: '50%',
                     description:
                       'Malé logo v menu a patičce (ideálně čtvercové SVG nebo PNG s průhledným pozadím). ' +
-                      'Když necháte prázdné, použije se současné logo SPPDF.',
+                      'Když necháte prázdné, použije se současné logo SP-PDF.',
                   },
                 },
                 {
@@ -56,7 +56,7 @@ export const SiteSettings: GlobalConfig = {
                   admin: {
                     width: '50%',
                     description:
-                      'Čtvercový obrázek (PNG nebo SVG, alespoň 64 × 64 px). Když necháte prázdné, použije se logo SPPDF.',
+                      'Čtvercový obrázek (PNG nebo SVG, alespoň 64 × 64 px). Když necháte prázdné, použije se logo SP-PDF.',
                   },
                 },
               ],
@@ -88,7 +88,8 @@ export const SiteSettings: GlobalConfig = {
                   label: 'Výchozí popis',
                   defaultValue: D.seo.defaultDescription,
                   admin: {
-                    description: 'Krátké shrnutí webu pro Google a náhled při sdílení (do 160 znaků).',
+                    description:
+                      'Krátké shrnutí webu pro Google a náhled při sdílení (do 160 znaků).',
                   },
                 },
                 {

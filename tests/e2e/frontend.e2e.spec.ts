@@ -10,7 +10,7 @@ test.describe('Frontend', () => {
 
   test('can load homepage', async ({ page }) => {
     await page.goto('http://localhost:3000')
-    await expect(page).toHaveTitle(/SPPDF/)
+    await expect(page).toHaveTitle(/SP-PDF/)
     await expect(page.locator('h1').first()).toBeVisible()
   })
 
@@ -47,9 +47,15 @@ test.describe('Frontend', () => {
 
   test('links Facebook and Instagram in the menu and the footer', async ({ page }) => {
     await page.goto('http://localhost:3000/')
-    for (const href of ['https://www.facebook.com/sppdfmuni', 'https://www.instagram.com/sppdf_muni/']) {
+    for (const href of [
+      'https://www.facebook.com/sppdfmuni',
+      'https://www.instagram.com/sppdf_muni/',
+    ]) {
       await expect(page.locator(`nav a[href="${href}"]`), href).toBeVisible()
-      await expect(page.locator(`footer a[href="${href}"]`), href).toHaveAttribute('target', '_blank')
+      await expect(page.locator(`footer a[href="${href}"]`), href).toHaveAttribute(
+        'target',
+        '_blank',
+      )
     }
   })
 
@@ -61,7 +67,10 @@ test.describe('Frontend', () => {
 
       await page.locator('a[href="#nabor"]').first().click()
       await expect(dialog, path).toBeVisible()
-      await expect(dialog.locator('a[href="https://www.instagram.com/sppdf_muni/"]'), path).toBeVisible()
+      await expect(
+        dialog.locator('a[href="https://www.instagram.com/sppdf_muni/"]'),
+        path,
+      ).toBeVisible()
       await expect(page, path).not.toHaveURL(/#nabor$/)
 
       await page.keyboard.press('Escape')
@@ -73,7 +82,9 @@ test.describe('Frontend', () => {
     await page.goto('http://localhost:3000/')
     const card = page.locator('a[href^="/calendar?akce="]').first()
     test.skip((await card.count()) === 0, 'no upcoming events in the database')
-    const id = new URL((await card.getAttribute('href'))!, 'http://localhost').searchParams.get('akce')
+    const id = new URL((await card.getAttribute('href'))!, 'http://localhost').searchParams.get(
+      'akce',
+    )
 
     await card.click()
     await expect(page).toHaveURL(new RegExp(`/calendar\\?akce=${id}$`))
@@ -104,7 +115,9 @@ test.describe('Frontend', () => {
       expect((await response.json()).totalDocs, slug).toBe(0)
     }
     for (const slug of ['header', 'footer']) {
-      expect((await request.get(`http://localhost:3000/api/globals/${slug}`)).status(), slug).toBe(403)
+      expect((await request.get(`http://localhost:3000/api/globals/${slug}`)).status(), slug).toBe(
+        403,
+      )
     }
     expect((await request.get('http://localhost:3000/api/events')).status()).toBe(200)
   })

@@ -59,14 +59,17 @@ export const LandingPage: GlobalConfig = {
                   admin: {
                     description:
                       'Slova ve dvojitých složených závorkách se zvýrazní barvou spolku. ' +
-                      'Např. „Inspirujeme {{budoucí}} učitele.“',
+                      'Např. „Zažij ten správný {{studentský}} život“',
                   },
                 },
                 {
                   name: 'subtitle',
                   type: 'textarea',
                   label: 'Podnadpis',
-                  admin: { description: 'Krátký text pod nadpisem. Nepovinné.' },
+                  defaultValue: D.hero.subtitle,
+                  admin: {
+                    description: 'Krátký text pod nadpisem, např. plné jméno spolku a co děláme.',
+                  },
                 },
                 {
                   type: 'row',
@@ -478,7 +481,7 @@ export const LandingPage: GlobalConfig = {
                   defaultValue: D.footer.copyright,
                   admin: {
                     description:
-                      'Text úplně dole. Napište {rok} a web místo něj doplní aktuální rok (např. „© {rok} SPPDF“).',
+                      'Text úplně dole. Napište {rok} a web místo něj doplní aktuální rok (např. „© {rok} SP-PDF“).',
                   },
                 },
                 {
@@ -495,7 +498,7 @@ export const LandingPage: GlobalConfig = {
         {
           label: 'Nábor',
           description:
-            'Okno, které se otevře po kliknutí na odkaz #nabor, třeba na tlačítka „Zapojte se do spolku“, ' +
+            'Okno, které se otevře po kliknutí na odkaz #nabor, třeba na tlačítka „Zapoj se do spolku“, ' +
             '„Přidej se k nám“ nebo „Staň se členem“.',
           fields: [
             {
