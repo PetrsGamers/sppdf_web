@@ -30,7 +30,7 @@ export function LandingNav({ nav, brand, socialLinks }: Props) {
         <div className="flex items-center gap-3">
           <img alt={brand.logoAlt} className="h-10 w-10 object-contain" src={brand.logoUrl} />
           {brand.name && (
-            <span className="text-2xl font-black text-stone-900 tracking-tighter font-headline">
+            <span className="text-2xl font-extrabold text-stone-900 tracking-tight font-headline">
               {brand.name}
             </span>
           )}

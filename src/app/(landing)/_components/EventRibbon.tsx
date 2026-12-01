@@ -19,13 +19,7 @@ export function EventRibbon({ ribbon }: Props) {
             key={i}
             className="flex items-center gap-4 text-white font-headline font-extrabold text-xl uppercase tracking-widest"
           >
-            <span
-              aria-hidden="true"
-              className="material-symbols-outlined"
-              style={{ fontVariationSettings: "'FILL' 1" }}
-            >
-              auto_awesome
-            </span>
+            <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full bg-white/80" />
             {text}
           </div>
         ))}

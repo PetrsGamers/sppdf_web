@@ -1,12 +1,12 @@
 /** Default values of the "Nastavení webu" global. Also imported by client components. */
 export const siteDefaults = {
-  siteName: 'SPPDF',
+  siteName: 'SP-PDF',
   logoUrl: '/logo-sppdf.svg',
   faviconUrl: '/logo-sppdf.svg',
   seo: {
-    defaultTitle: 'SPPDF | Spolek přátel pedagogické fakulty',
+    defaultTitle: 'SP-PDF | Spolek přátel Pedagogické fakulty MUNI',
     defaultDescription:
-      'Spolek přátel pedagogické fakulty MUNI pořádá akce pro studenty, reprezentační ples fakulty a benefiční akce v Brně.',
+      'Spolek přátel Pedagogické fakulty MUNI pořádá akce pro studenty, reprezentační ples fakulty a benefiční akce v Brně.',
   },
   notFound: {
     heading: '404',

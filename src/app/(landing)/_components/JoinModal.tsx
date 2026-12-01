@@ -64,7 +64,7 @@ export function JoinModal({ content }: { content: LandingPage['joinModal'] }) {
         {heading && (
           <h2
             id="join-modal-heading"
-            className="text-3xl font-black font-headline tracking-tighter text-on-surface mb-4"
+            className="text-3xl font-extrabold font-headline tracking-tight text-on-surface mb-4"
           >
             {heading}
           </h2>

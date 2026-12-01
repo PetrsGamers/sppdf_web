@@ -4,7 +4,7 @@ const BeforeLogin: React.FC = () => {
   return (
     <div>
       <p>
-        <b>Administrace webu SPPDF</b>
+        <b>Administrace webu SP-PDF</b>
         {' – přihlaste se e-mailem a heslem, které vám vytvořil správce webu.'}
       </p>
     </div>

@@ -63,7 +63,7 @@ export default buildConfig({
       beforeDashboard: ['@/components/BeforeDashboard'],
     },
     meta: {
-      titleSuffix: ' – administrace SPPDF',
+      titleSuffix: ' – administrace SP-PDF',
     },
     importMap: {
       baseDir: path.resolve(dirname),

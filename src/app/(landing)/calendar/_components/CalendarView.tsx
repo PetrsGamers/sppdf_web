@@ -7,6 +7,7 @@ import { calendarDefaults } from '@/CalendarPage/defaults'
 
 import { EVENT_PARAM } from '../../_lib/calendarLink'
 import { mediaSrcSet } from '../../_lib/mediaSrcSet'
+import { stripEmoji } from '../../_lib/stripEmoji'
 
 type Props = {
   events: Event[]
@@ -25,8 +26,18 @@ const categoryColorMap: Record<string, string> = {
 }
 
 const MONTH_NAMES = [
-  'Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen',
-  'Červenec', 'Srpen', 'Září', 'Říjen', 'Listopad', 'Prosinec',
+  'Leden',
+  'Únor',
+  'Březen',
+  'Duben',
+  'Květen',
+  'Červen',
+  'Červenec',
+  'Srpen',
+  'Září',
+  'Říjen',
+  'Listopad',
+  'Prosinec',
 ]
 
 const DAY_NAMES = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne']
@@ -55,7 +66,11 @@ export function CalendarView({ events, texts, renderedAt }: Props) {
     const linked = id ? events.find((event) => String(event.id) === id) : undefined
     const shown = linked ? new Date(linked.date) : clientNow
     if (linked) {
-      linkedDay.current = { year: shown.getFullYear(), month: shown.getMonth(), day: shown.getDate() }
+      linkedDay.current = {
+        year: shown.getFullYear(),
+        month: shown.getMonth(),
+        day: shown.getDate(),
+      }
       setLinkedEventId(String(linked.id))
     }
     setYear(shown.getFullYear())
@@ -131,27 +146,20 @@ export function CalendarView({ events, texts, renderedAt }: Props) {
   for (let i = 0; i < startDay; i++) calendarCells.push(null)
   for (let d = 1; d <= daysInMonth; d++) calendarCells.push(d)
 
-  const selectedEvents = selectedDay ? eventsByDay[selectedDay] ?? [] : []
+  const selectedEvents = selectedDay ? (eventsByDay[selectedDay] ?? []) : []
 
   const academicYear =
-    month >= 8
-      ? `${year}/${String(year + 1).slice(2)}`
-      : `${year - 1}/${String(year).slice(2)}`
+    month >= 8 ? `${year}/${String(year + 1).slice(2)}` : `${year - 1}/${String(year).slice(2)}`
 
   return (
-    <div className="pt-32 pb-24">
+    <div className="pt-28 pb-16">
       <div className="max-w-6xl mx-auto px-6">
         {/* Header */}
-        <div className="flex items-center gap-3 mb-6">
-          <span className="material-symbols-outlined text-primary text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>
-            school
-          </span>
-          <span className="text-xs font-bold text-on-surface-variant tracking-widest uppercase">
-            {academicYearLabel} {academicYear}
-          </span>
-        </div>
+        <p className="text-xs font-bold text-on-surface-variant tracking-widest uppercase mb-4">
+          {academicYearLabel} {academicYear}
+        </p>
         <div className="flex items-center gap-4 mb-10">
-          <h1 className="text-4xl md:text-5xl font-black font-headline tracking-tighter text-on-surface">
+          <h1 className="text-4xl md:text-5xl font-black font-headline tracking-tight text-on-surface">
             {MONTH_NAMES[month]} {year}
           </h1>
           <div className="flex gap-1.5 ml-4">
@@ -229,10 +237,7 @@ export function CalendarView({ events, texts, renderedAt }: Props) {
                           {hasEvents && !isSelected && (
                             <div className="absolute bottom-1.5 flex gap-0.5">
                               {dayEvents!.slice(0, 3).map((ev) => (
-                                <div
-                                  key={ev.id}
-                                  className="w-1 h-1 rounded-full bg-primary"
-                                />
+                                <div key={ev.id} className="w-1 h-1 rounded-full bg-primary" />
                               ))}
                             </div>
                           )}
@@ -251,7 +256,8 @@ export function CalendarView({ events, texts, renderedAt }: Props) {
               <div className="space-y-4">
                 {selectedEvents.map((event) => {
                   const colorClass =
-                    categoryColorMap[event.categoryColor ?? 'orange'] ?? 'bg-stone-100 text-stone-600'
+                    categoryColorMap[event.categoryColor ?? 'orange'] ??
+                    'bg-stone-100 text-stone-600'
                   const eventDate = new Date(event.date)
                   const formattedDate = `${eventDate.getDate()}. ${MONTH_NAMES[eventDate.getMonth()]}`
                   const registrationUrl = event.registrationUrl || defaultRegistrationUrl
@@ -285,44 +291,32 @@ export function CalendarView({ events, texts, renderedAt }: Props) {
                             {event.category.toUpperCase()}
                           </div>
                         )}
-                        <h3 className="text-2xl font-black font-headline tracking-tighter mb-5 leading-tight">
-                          {event.title}
+                        <h3 className="text-2xl font-extrabold font-headline tracking-tight mb-3 leading-tight">
+                          {stripEmoji(event.title)}
                         </h3>
 
-                        <div className="space-y-3 mb-5">
-                          <div className="flex items-center gap-3 text-sm">
-                            <span className="material-symbols-outlined text-primary text-lg" style={{ fontVariationSettings: "'FILL' 1" }}>
-                              calendar_today
-                            </span>
-                            <span className="text-on-surface-variant">
-                              {formattedDate}{event.time ? `, ${event.time}` : ''}
-                            </span>
-                          </div>
+                        <p className="text-sm font-bold text-on-surface mb-5">
+                          {formattedDate}
+                          {event.time ? `, ${event.time}` : ''}
                           {event.location && (
-                            <div className="flex items-center gap-3 text-sm">
-                              <span className="material-symbols-outlined text-primary text-lg" style={{ fontVariationSettings: "'FILL' 1" }}>
-                                location_on
-                              </span>
-                              <span className="text-on-surface-variant">{event.location}</span>
-                            </div>
+                            <span className="block font-normal text-on-surface-variant">
+                              {event.location}
+                            </span>
                           )}
-                        </div>
+                        </p>
 
                         {event.description && (
                           <p className="text-sm text-on-surface-variant leading-relaxed mb-6 whitespace-pre-line break-words">
-                            {event.description}
+                            {stripEmoji(event.description)}
                           </p>
                         )}
 
                         {registrationUrl && registerButtonLabel && (
                           <a
                             href={registrationUrl}
-                            className="hero-gradient text-on-primary w-full py-3.5 rounded-xl font-headline font-extrabold flex items-center justify-center gap-2 transition-transform hover:-translate-y-0.5 active:scale-[0.98] shadow-lg shadow-primary/20"
+                            className="hero-gradient text-on-primary w-full py-3.5 rounded-xl font-headline font-extrabold flex items-center justify-center transition-transform hover:-translate-y-0.5 active:scale-[0.98] shadow-lg shadow-primary/20"
                           >
                             {registerButtonLabel}
-                            <span aria-hidden="true" className="material-symbols-outlined text-lg">
-                              arrow_forward
-                            </span>
                           </a>
                         )}
                         {event.facebookEventId && facebookButtonLabel && (
@@ -344,9 +338,6 @@ export function CalendarView({ events, texts, renderedAt }: Props) {
             ) : (
               <div className="bg-white rounded-2xl p-7 shadow-sm border border-stone-100 text-center">
                 <div className="py-8">
-                  <span className="material-symbols-outlined text-5xl text-stone-200 mb-3 block">
-                    event
-                  </span>
                   <p className="text-on-surface-variant text-sm">
                     {selectedDay
                       ? noEventsText.replace(/\{datum\}/g, `${selectedDay}. ${MONTH_NAMES[month]}`)

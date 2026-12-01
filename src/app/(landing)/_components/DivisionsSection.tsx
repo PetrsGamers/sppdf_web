@@ -60,16 +60,7 @@ export function DivisionsSection({ divisions }: Props) {
     return (
       <div className="h-full bg-white rounded-[2.5rem] p-8 lg:p-10 flex flex-col lg:flex-row gap-8 shadow-sm border border-stone-100">
         <div className="flex-1 flex flex-col">
-          <div className="inline-block p-4 bg-primary/10 rounded-2xl mb-6 w-fit">
-            <span
-              aria-hidden="true"
-              className="material-symbols-outlined text-primary text-4xl"
-              style={{ fontVariationSettings: "'FILL' 1" }}
-            >
-              {slide.icon}
-            </span>
-          </div>
-          <h3 className="text-3xl font-black font-headline mb-4 tracking-tighter uppercase">
+          <h3 className="text-3xl font-extrabold font-headline mb-4 tracking-tight uppercase">
             {slide.title}
           </h3>
           {slide.description && (
@@ -78,12 +69,9 @@ export function DivisionsSection({ divisions }: Props) {
           {linkLabel && (
             <a
               href={slide.linkUrl || D.linkUrl}
-              className="mt-auto text-primary font-bold font-headline flex items-center gap-2 hover:gap-4 transition-all"
+              className="mt-auto w-fit text-primary font-bold font-headline underline-offset-4 hover:underline"
             >
               {linkLabel}
-              <span aria-hidden="true" className="material-symbols-outlined">
-                arrow_right_alt
-              </span>
             </a>
           )}
         </div>
@@ -115,12 +103,12 @@ export function DivisionsSection({ divisions }: Props) {
 
   return (
     <section
-      className="bg-surface-container-low py-24"
+      className="bg-surface-container-low py-16"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
       <div className="max-w-7xl mx-auto px-6">
-        <div className="text-center mb-16">
+        <div className="text-center mb-10">
           <h2 className="text-4xl md:text-5xl font-black font-headline tracking-tight mb-4">
             {heading}
           </h2>

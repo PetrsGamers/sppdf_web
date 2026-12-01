@@ -1805,11 +1805,11 @@ export interface LandingPage {
      */
     badge?: string | null;
     /**
-     * Slova ve dvojitých složených závorkách se zvýrazní barvou spolku. Např. „Inspirujeme {{budoucí}} učitele.“
+     * Slova ve dvojitých složených závorkách se zvýrazní barvou spolku. Např. „Zažij ten správný {{studentský}} život“
      */
     headline: string;
     /**
-     * Krátký text pod nadpisem. Nepovinné.
+     * Krátký text pod nadpisem, např. plné jméno spolku a co děláme.
      */
     subtitle?: string | null;
     ctaPrimary?: {
@@ -1956,7 +1956,7 @@ export interface LandingPage {
         }[]
       | null;
     /**
-     * Text úplně dole. Napište {rok} a web místo něj doplní aktuální rok (např. „© {rok} SPPDF“).
+     * Text úplně dole. Napište {rok} a web místo něj doplní aktuální rok (např. „© {rok} SP-PDF“).
      */
     copyright?: string | null;
     /**
@@ -2161,11 +2161,11 @@ export interface SiteSetting {
    */
   siteName?: string | null;
   /**
-   * Malé logo v menu a patičce (ideálně čtvercové SVG nebo PNG s průhledným pozadím). Když necháte prázdné, použije se současné logo SPPDF.
+   * Malé logo v menu a patičce (ideálně čtvercové SVG nebo PNG s průhledným pozadím). Když necháte prázdné, použije se současné logo SP-PDF.
    */
   logo?: (number | null) | Media;
   /**
-   * Čtvercový obrázek (PNG nebo SVG, alespoň 64 × 64 px). Když necháte prázdné, použije se logo SPPDF.
+   * Čtvercový obrázek (PNG nebo SVG, alespoň 64 × 64 px). Když necháte prázdné, použije se logo SP-PDF.
    */
   favicon?: (number | null) | Media;
   seo?: {

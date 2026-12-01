@@ -19,9 +19,11 @@ export const landingDefaults = {
     ctaLink: '#',
   },
   hero: {
-    badge: 'Spolek přátel pedagogické fakulty',
-    headline: 'Inspirujeme {{budoucí}} učitele.',
-    ctaPrimary: { label: 'Zapojte se do spolku', link: JOIN_LINK },
+    badge: '',
+    headline: 'Zažij ten správný {{studentský}} život',
+    subtitle:
+      'Jsme Spolek přátel Pedagogické fakulty MUNI. Pořádáme párty, turnaje, ples i benefiční akce v Brně.',
+    ctaPrimary: { label: 'Zapoj se do spolku', link: JOIN_LINK },
     ctaSecondary: { label: 'Více o nás', link: '/aboutus' },
     /**
      * Shown only while no hero image is uploaded in the admin. Hotlinked mock-up asset –
@@ -29,37 +31,30 @@ export const landingDefaults = {
      */
     fallbackImageUrl:
       'https://lh3.googleusercontent.com/aida-public/AB6AXuCNnfMFHT1LBJeSErjbGdWY56q0TOGL-n_PEyDpmnnoqcAG07pU8Pk8-bXC4NKF7iC4BKiyitAOhuZRESKWfdXUjOGdkH6w6ydTb_OcROggbHzr8C2KoLMwvbM87Tmy5vM0ZnQ8PfDqv9N_47mTJN1VklDliNVYx7DW2zpJiFAz7yDYT7fDido59YVkITGNU1cMG0bxLc5bDsU-WwJmawtzuZDsaky3FLQdKXvx_1jS84FVGcTlsTqmh0YECGMUq6m1vaMIdZ3FfvIy',
-    imageAlt: 'Ilustrační fotografie SPPDF',
+    imageAlt: 'Ilustrační fotografie SP-PDF',
   },
   ribbon: {
-    items: [
-      'Připojte se k SPPDF rodině!',
-      'Učitelský večírek 2024',
-      'Konference Pedagogika 2.0',
-      'Workshop: Moderní metody',
-      'Připojte se k SPPDF rodině!',
-    ],
+    items: ['Beerpong', 'Reprezentační ples fakulty', 'Vše za 25', 'Teambuilding', 'Pivo Proud'],
   },
   calendarSection: {
     heading: 'Kalendář událostí',
-    description:
-      'Párty, pub quizy, turnaje, ples i benefiční akce. Podívej se, co chystáme.',
-    endCardTitle: 'Připravujeme pro vás další akce',
-    endCardText: 'Těšíme se na vás příští semestr',
-    ctaHeading: 'Zajímá vás kompletní program?',
-    ctaText: 'Podívejte se na všechny plánované akce v našem interaktivním kalendáři.',
+    description: 'Párty, pub quizy, turnaje, ples i benefiční akce. Podívej se, co chystáme.',
+    endCardTitle: 'Chystáme další akce',
+    endCardText: 'Těšíme se na tebe',
+    ctaHeading: 'Chceš vidět celý program?',
+    ctaText: 'Všechny akce najdeš v kalendáři.',
     ctaButtonLabel: 'Prohlédnout celý měsíc',
     ctaButtonLink: '/calendar',
   },
   divisions: {
-    heading: 'Sekce našeho spolku',
-    description: 'Vyberte si oblast, která vás zajímá, a staňte se součástí týmu SPPDF.',
+    heading: 'Divize našeho spolku',
+    description: 'Vyber si, kam se chceš přidat.',
     linkLabel: 'Chci se přidat',
     linkUrl: JOIN_LINK,
   },
   footer: {
     description:
-      'Spolek přátel pedagogické fakulty MUNI. Banda studentů, kteří se podílejí na rozvoji PedF MUNI a Brna.',
+      'Spolek přátel Pedagogické fakulty MUNI. Banda studentů, kteří se podílejí na rozvoji PedF MUNI a Brna.',
     socialLinks: [
       { icon: 'groups', label: 'Facebook', url: 'https://www.facebook.com/sppdfmuni' },
       { icon: 'photo_camera', label: 'Instagram', url: 'https://www.instagram.com/sppdf_muni/' },
@@ -78,8 +73,8 @@ export const landingDefaults = {
         links: [{ label: 'sppdfmuni@gmail.com', url: 'mailto:sppdfmuni@gmail.com' }],
       },
     ],
-    copyright: '© {rok} Spolek přátel pedagogické fakulty. Všechna práva vyhrazena.',
-    credit: 'Design by SPPDF Creative Team',
+    copyright: '© {rok} Spolek přátel Pedagogické fakulty MUNI. Všechna práva vyhrazena.',
+    credit: 'Design by SP-PDF IT division',
   },
   joinModal: {
     heading: 'Chceš se k nám přidat?',
@@ -88,8 +83,8 @@ export const landingDefaults = {
     buttonLink: 'https://www.instagram.com/sppdf_muni/',
   },
   seo: {
-    title: 'SPPDF | Spolek přátel pedagogické fakulty',
+    title: 'SP-PDF | Spolek přátel Pedagogické fakulty MUNI',
     description:
-      'Spolek přátel pedagogické fakulty MUNI pořádá akce pro studenty, reprezentační ples fakulty a benefiční akce v Brně.',
+      'Spolek přátel Pedagogické fakulty MUNI pořádá akce pro studenty, reprezentační ples fakulty a benefiční akce v Brně.',
   },
 } as const
