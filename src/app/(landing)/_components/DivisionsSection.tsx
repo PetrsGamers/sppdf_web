@@ -1,5 +1,6 @@
 'use client'
 
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { LandingPage, Media } from '@/payload-types'
 import { landingDefaults } from '@/LandingPage/defaults'
@@ -145,14 +146,14 @@ export function DivisionsSection({ divisions }: Props) {
                   className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 w-12 h-12 bg-white rounded-full shadow-lg flex items-center justify-center hover:bg-stone-50 transition-colors border border-stone-100"
                   aria-label="Předchozí sekce"
                 >
-                  <span className="material-symbols-outlined text-on-surface">chevron_left</span>
+                  <ChevronLeft aria-hidden="true" size={24} className="text-on-surface" />
                 </button>
                 <button
                   onClick={nextDesktop}
                   className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 w-12 h-12 bg-white rounded-full shadow-lg flex items-center justify-center hover:bg-stone-50 transition-colors border border-stone-100"
                   aria-label="Další sekce"
                 >
-                  <span className="material-symbols-outlined text-on-surface">chevron_right</span>
+                  <ChevronRight aria-hidden="true" size={24} className="text-on-surface" />
                 </button>
               </>
             )}
@@ -197,14 +198,14 @@ export function DivisionsSection({ divisions }: Props) {
                   className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 w-12 h-12 bg-white rounded-full shadow-lg flex items-center justify-center hover:bg-stone-50 transition-colors border border-stone-100"
                   aria-label="Předchozí sekce"
                 >
-                  <span className="material-symbols-outlined text-on-surface">chevron_left</span>
+                  <ChevronLeft aria-hidden="true" size={24} className="text-on-surface" />
                 </button>
                 <button
                   onClick={nextMobile}
                   className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 w-12 h-12 bg-white rounded-full shadow-lg flex items-center justify-center hover:bg-stone-50 transition-colors border border-stone-100"
                   aria-label="Další sekce"
                 >
-                  <span className="material-symbols-outlined text-on-surface">chevron_right</span>
+                  <ChevronRight aria-hidden="true" size={24} className="text-on-surface" />
                 </button>
               </>
             )}

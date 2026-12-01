@@ -69,6 +69,12 @@ export const Media: CollectionConfig = {
     staticDir: path.resolve(dirname, '../../public/media'),
     adminThumbnail: 'thumbnail',
     focalPoint: true,
+    // Without this the files had no Cache-Control and every visit downloaded the photos again.
+    // A week, not "immutable": replacing the file of an existing upload can keep its filename.
+    modifyResponseHeaders: ({ headers }) => {
+      headers.set('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400')
+      return headers
+    },
     imageSizes: [
       {
         name: 'thumbnail',
