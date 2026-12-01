@@ -72,7 +72,11 @@ export function LandingHero({ hero }: Props) {
           <div className="absolute -inset-4 bg-primary/5 rounded-[2rem] transform rotate-3 transition-transform group-hover:rotate-6" />
           <img
             alt={imageAlt}
-            className="relative z-10 w-full h-[500px] object-cover rounded-[2rem] shadow-2xl"
+            className={`relative z-10 w-full object-cover rounded-[2rem] shadow-2xl ${
+              image?.width && image.height ? 'h-auto max-h-[600px]' : 'h-[500px]'
+            }`}
+            width={image?.width ?? undefined}
+            height={image?.height ?? undefined}
             src={imageUrl}
             srcSet={mediaSrcSet(image)}
             sizes="(min-width: 1024px) 50vw, 100vw"
