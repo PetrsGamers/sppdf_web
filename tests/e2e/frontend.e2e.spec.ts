@@ -69,6 +69,17 @@ test.describe('Frontend', () => {
     }
   })
 
+  test('an event card on the homepage opens that event in the calendar', async ({ page }) => {
+    await page.goto('http://localhost:3000/')
+    const card = page.locator('a[href^="/calendar?akce="]').first()
+    test.skip((await card.count()) === 0, 'no upcoming events in the database')
+    const id = new URL((await card.getAttribute('href'))!, 'http://localhost').searchParams.get('akce')
+
+    await card.click()
+    await expect(page).toHaveURL(new RegExp(`/calendar\\?akce=${id}$`))
+    await expect(page.locator(`#akce-${id}`)).toBeInViewport()
+  })
+
   test('sends security headers and hides x-powered-by', async ({ request }) => {
     const headers = (await request.get('http://localhost:3000/')).headers()
     expect(headers['strict-transport-security']).toContain('max-age=')

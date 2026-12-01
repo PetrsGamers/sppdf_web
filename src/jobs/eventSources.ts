@@ -59,16 +59,33 @@ function normalizeTitle(title: string): string {
 }
 
 /**
- * True when two titles name the same event: equal after dropping case, accents and punctuation,
- * or one contains the other ("Ples PdF" vs "PLES PDF 2027").
+ * True when two titles name the same event: equal after dropping case, accents, punctuation and
+ * spaces, or one contains the other ("Ples PdF" vs "PLES PDF 2027", "Beeryoga" vs "BEER YOGA").
  */
 export function sameTitle(a: string, b: string): boolean {
-  const x = normalizeTitle(a)
-  const y = normalizeTitle(b)
+  const x = normalizeTitle(a).replace(/ /g, '')
+  const y = normalizeTitle(b).replace(/ /g, '')
   if (!x || !y) return false
   if (x === y) return true
   const [shorter, longer] = x.length <= y.length ? [x, y] : [y, x]
   return shorter.length >= 4 && longer.includes(shorter)
+}
+
+const GENERIC_WORDS = new Set(['turnaj', 'vecer', 'party', 'parti', 'sezona'])
+
+function distinctiveWords(title: string): string[] {
+  return normalizeTitle(title)
+    .split(' ')
+    .filter((word) => word.length >= 5 && !GENERIC_WORDS.has(word))
+}
+
+/**
+ * The association's Google Calendar uses short working names ("beerpong II.") for what Facebook
+ * calls "SP-PDF BEERPONG LIGA // 2.KOLO", so one shared distinctive word is enough on the same day.
+ */
+function shareWord(a: string, b: string): boolean {
+  const words = new Set(distinctiveWords(a))
+  return distinctiveWords(b).some((word) => words.has(word))
 }
 
 type Candidate = { date: string; title: string; time?: string | null }
@@ -76,7 +93,11 @@ type Candidate = { date: string; title: string; time?: string | null }
 /** Same Prague day, and either a similar title or the same start time. */
 export function sameEvent(a: Candidate, b: Candidate): boolean {
   if (pragueDay(a.date) !== pragueDay(b.date)) return false
-  return sameTitle(a.title, b.title) || Boolean(a.time && b.time && a.time === b.time)
+  return (
+    sameTitle(a.title, b.title) ||
+    shareWord(a.title, b.title) ||
+    Boolean(a.time && b.time && a.time === b.time)
+  )
 }
 
 /**
@@ -106,5 +127,13 @@ export async function findTwin(
     limit: 20,
     req,
   })
-  return nearby.docs.find((doc) => sameEvent(doc, candidate))
+  const twin = nearby.docs.find((doc) => sameEvent(doc, candidate))
+  if (twin) return twin
+
+  // An all-day Google Calendar entry with an unrelated working name ("deskovkový večer" for
+  // "ULTIMÁTNÍ GAMENIGHT") is the same occasion when it is the only event of the other source
+  // that day.
+  const sameDay = nearby.docs.filter((doc) => pragueDay(doc.date) === pragueDay(candidate.date))
+  const allDayGoogle = source === 'google' ? sameDay[0] && !sameDay[0].time : !candidate.time
+  return sameDay.length === 1 && allDayGoogle ? sameDay[0] : undefined
 }

@@ -114,11 +114,18 @@ function formatPlace(place: FacebookPlace | undefined): string | undefined {
   return [...new Set(parts)].join(', ') || undefined
 }
 
-async function fetchUpcomingEvents(pageId: string, token: string): Promise<FacebookEvent[]> {
+/** The calendar also shows recent events, so the import keeps the last two months up to date too. */
+export function importWindowStart(now = new Date()): Date {
+  const start = new Date(now)
+  start.setMonth(start.getMonth() - 2)
+  return start
+}
+
+/** All of the Page's events, past and upcoming (the Graph API returns both without `time_filter`). */
+async function fetchEvents(pageId: string, token: string): Promise<FacebookEvent[]> {
   const events: FacebookEvent[] = []
   const params = new URLSearchParams({
     fields: FIELDS,
-    time_filter: 'upcoming',
     limit: '100',
     access_token: token,
   })
@@ -224,7 +231,8 @@ export const importFacebookEventsHandler: TaskHandler<'importFacebookEvents'> = 
     return { output: { created: 0, updated: 0, linked: 0 } }
   }
 
-  const facebookEvents = await fetchUpcomingEvents(pageId, token)
+  const facebookEvents = await fetchEvents(pageId, token)
+  const since = importWindowStart()
   const covers = new Map<string, number | undefined>()
   const seenIds = new Set<string>()
   let created = 0
@@ -236,6 +244,7 @@ export const importFacebookEventsHandler: TaskHandler<'importFacebookEvents'> = 
     if (event.is_canceled) continue
 
     for (const data of toEventData(event)) {
+      if (new Date(data.date) < since) continue
       seenIds.add(data.facebookEventId)
       try {
         const image = await coverMediaId(payload, req, event.cover, data.title, covers)
