@@ -1,5 +1,6 @@
 'use client'
 
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import type { Event, LandingPage } from '@/payload-types'
@@ -96,9 +97,7 @@ export function CalendarSection({ events, texts, renderedAt }: Props) {
             aria-label="Předchozí akce"
             className="p-3 bg-white border border-stone-200 rounded-full hover:bg-surface-container-high hover:border-transparent transition-all disabled:opacity-30 disabled:cursor-not-allowed"
           >
-            <span aria-hidden="true" className="material-symbols-outlined">
-              chevron_left
-            </span>
+            <ChevronLeft aria-hidden="true" size={24} />
           </button>
           <button
             onClick={() => goToPage(Math.min(totalPages - 1, page + 1))}
@@ -106,9 +105,7 @@ export function CalendarSection({ events, texts, renderedAt }: Props) {
             aria-label="Další akce"
             className="p-3 bg-white border border-stone-200 rounded-full hover:bg-surface-container-high hover:border-transparent transition-all disabled:opacity-30 disabled:cursor-not-allowed"
           >
-            <span aria-hidden="true" className="material-symbols-outlined">
-              chevron_right
-            </span>
+            <ChevronRight aria-hidden="true" size={24} />
           </button>
         </div>
       </div>

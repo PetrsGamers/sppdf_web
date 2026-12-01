@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useMemo, useEffect, useRef } from 'react'
-import { Facebook } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Facebook } from 'lucide-react'
 import type { CalendarPage, Event } from '@/payload-types'
 import { calendarDefaults } from '@/CalendarPage/defaults'
 
@@ -168,14 +168,14 @@ export function CalendarView({ events, texts, renderedAt }: Props) {
               aria-label="Předchozí měsíc"
               className="w-9 h-9 flex items-center justify-center bg-white border border-stone-200 rounded-lg hover:bg-surface-container-high hover:border-transparent transition-all active:scale-95"
             >
-              <span className="material-symbols-outlined text-lg">chevron_left</span>
+              <ChevronLeft aria-hidden="true" size={18} />
             </button>
             <button
               onClick={nextMonth}
               aria-label="Další měsíc"
               className="w-9 h-9 flex items-center justify-center bg-white border border-stone-200 rounded-lg hover:bg-surface-container-high hover:border-transparent transition-all active:scale-95"
             >
-              <span className="material-symbols-outlined text-lg">chevron_right</span>
+              <ChevronRight aria-hidden="true" size={18} />
             </button>
           </div>
         </div>

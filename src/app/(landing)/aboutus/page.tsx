@@ -1,3 +1,4 @@
+import { User } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import configPromise from '@payload-config'
@@ -250,12 +251,7 @@ export default async function AboutPage() {
                       />
                     ) : (
                       <div className="w-28 h-28 rounded-full bg-surface-container-high mx-auto mb-6 flex items-center justify-center ring-4 ring-stone-100 group-hover:ring-primary/20 transition-all">
-                        <span
-                          aria-hidden="true"
-                          className="material-symbols-outlined text-4xl text-on-surface-variant"
-                        >
-                          person
-                        </span>
+                        <User aria-hidden="true" size={40} className="text-on-surface-variant" />
                       </div>
                     )}
                     <h3 className="text-lg font-extrabold font-headline tracking-tight">

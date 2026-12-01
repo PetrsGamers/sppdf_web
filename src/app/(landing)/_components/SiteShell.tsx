@@ -20,11 +20,14 @@ const plusJakarta = Plus_Jakarta_Sans({
 })
 
 // Self-hosted instead of fonts.googleapis.com (GDPR). Full glyph set: editors pick icons by name.
+// Not preloaded: at 1.1 MB it would compete with the hero photo, and the site's own icons are
+// inline SVGs, so the browser only fetches it on pages that show an icon chosen in the admin.
 const materialSymbols = localFont({
   src: '../../../fonts/material-symbols-outlined.woff2',
   variable: '--font-material-symbols',
   weight: '100 700',
   display: 'block',
+  preload: false,
 })
 
 /**

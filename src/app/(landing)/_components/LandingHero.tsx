@@ -2,13 +2,14 @@ import type { LandingPage, Media } from '@/payload-types'
 import { landingDefaults as D } from '@/LandingPage/defaults'
 
 import { renderHighlighted } from './highlight'
+import { blurPlaceholder } from '../_lib/blurPlaceholder'
 import { mediaSrcSet } from '../_lib/mediaSrcSet'
 
 type Props = {
   hero: LandingPage['hero']
 }
 
-export function LandingHero({ hero }: Props) {
+export async function LandingHero({ hero }: Props) {
   const badge = hero?.badge ?? D.hero.badge
   const headline = hero?.headline ?? D.hero.headline
   const subtitle = hero?.subtitle ?? D.hero.subtitle
@@ -20,6 +21,7 @@ export function LandingHero({ hero }: Props) {
   const image = typeof hero?.image === 'object' ? (hero.image as Media | null) : null
   const imageUrl = image?.url || D.hero.fallbackImageUrl
   const imageAlt = image?.alt || D.hero.imageAlt
+  const placeholder = await blurPlaceholder(image)
 
   return (
     <header className="relative pt-28 pb-12 md:pt-36 md:pb-16 overflow-hidden bg-stone-50/50">
@@ -67,7 +69,17 @@ export function LandingHero({ hero }: Props) {
             height={image?.height ?? undefined}
             src={imageUrl}
             srcSet={mediaSrcSet(image)}
-            sizes="(min-width: 1024px) 58vw, 100vw"
+            sizes="(min-width: 1280px) 700px, (min-width: 1024px) 55vw, 100vw"
+            fetchPriority="high"
+            style={
+              placeholder
+                ? {
+                    backgroundImage: `url(${placeholder})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                  }
+                : undefined
+            }
           />
         </div>
       </div>

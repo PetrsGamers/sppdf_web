@@ -1,5 +1,6 @@
 'use client'
 
+import { X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 
 import type { LandingPage } from '@/payload-types'
@@ -57,9 +58,7 @@ export function JoinModal({ content }: { content: LandingPage['joinModal'] }) {
           className="absolute top-3 right-3 flex h-11 w-11 items-center justify-center rounded-full text-stone-600 hover:bg-stone-100 transition-colors"
           onClick={() => dialogRef.current?.close()}
         >
-          <span aria-hidden="true" className="material-symbols-outlined">
-            close
-          </span>
+          <X aria-hidden="true" size={24} />
         </button>
         {heading && (
           <h2

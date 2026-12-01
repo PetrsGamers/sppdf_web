@@ -1,5 +1,6 @@
 'use client'
 
+import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
@@ -77,9 +78,7 @@ export function LandingNav({ nav, brand, socialLinks }: Props) {
             aria-label={menuOpen ? 'Zavřít menu' : 'Otevřít menu'}
             onClick={() => setMenuOpen((open) => !open)}
           >
-            <span className="material-symbols-outlined text-3xl" aria-hidden="true">
-              {menuOpen ? 'close' : 'menu'}
-            </span>
+            {menuOpen ? <X aria-hidden="true" size={28} /> : <Menu aria-hidden="true" size={28} />}
           </button>
         </div>
       </div>
