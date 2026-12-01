@@ -7,6 +7,7 @@ import { siteDefaults } from '@/SiteSettings/defaults'
 
 import { getGlobal } from '../_lib/getGlobal'
 import { resolveSocialLinks } from '../_lib/socialLinks'
+import { JoinModal } from './JoinModal'
 import { LandingFooter, type Brand } from './LandingFooter'
 import { LandingNav } from './LandingNav'
 
@@ -52,6 +53,7 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
         />
         {children}
         <LandingFooter footer={landingPage.footer} brand={brand} />
+        <JoinModal content={landingPage.joinModal} />
       </body>
     </html>
   )

@@ -5,6 +5,9 @@
  * components, so the text only lives in one place. Keep this file free of server-only imports –
  * it is also imported by client components.
  */
+/** A link with this target opens the recruitment dialog (JoinModal) instead of navigating. */
+export const JOIN_LINK = '#nabor'
+
 export const landingDefaults = {
   nav: {
     links: [
@@ -12,13 +15,13 @@ export const landingDefaults = {
       { label: 'O nás', url: '/aboutus' },
       { label: 'Kalendář', url: '/calendar' },
     ],
-    ctaLabel: 'Přidat se',
+    ctaLabel: '',
     ctaLink: '#',
   },
   hero: {
     badge: 'Spolek přátel pedagogické fakulty',
     headline: 'Inspirujeme {{budoucí}} učitele.',
-    ctaPrimary: { label: 'Zapojte se do spolku', link: '#' },
+    ctaPrimary: { label: 'Zapojte se do spolku', link: JOIN_LINK },
     ctaSecondary: { label: 'Naše vize', link: '#' },
     /**
      * Shown only while no hero image is uploaded in the admin. Hotlinked mock-up asset –
@@ -67,7 +70,7 @@ export const landingDefaults = {
         links: [
           { label: 'O nás', url: '/aboutus' },
           { label: 'Události', url: '/calendar' },
-          { label: 'Staň se členem', url: '#' },
+          { label: 'Staň se členem', url: JOIN_LINK },
           { label: 'Partneři', url: '#' },
         ],
       },
@@ -82,6 +85,12 @@ export const landingDefaults = {
     ],
     copyright: '© {rok} Spolek přátel pedagogické fakulty. Všechna práva vyhrazena.',
     credit: 'Design by SPPDF Creative Team',
+  },
+  joinModal: {
+    heading: 'Chceš se k nám přidat?',
+    text: 'Nové členy nabíráme vždy před začátkem semestru. Sleduj náš Instagram, ať ti nic neunikne.',
+    buttonLabel: 'Sledovat Instagram',
+    buttonLink: 'https://www.instagram.com/sppdf_muni/',
   },
   seo: {
     title: 'SPPDF | Spolek přátel pedagogické fakulty',

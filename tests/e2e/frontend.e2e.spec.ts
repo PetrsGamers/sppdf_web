@@ -53,6 +53,22 @@ test.describe('Frontend', () => {
     }
   })
 
+  test('join links open the recruitment dialog instead of navigating', async ({ page }) => {
+    for (const path of ['/', '/aboutus']) {
+      await page.goto(`http://localhost:3000${path}`)
+      const dialog = page.getByRole('dialog')
+      await expect(dialog, path).toBeHidden()
+
+      await page.locator('a[href="#nabor"]').first().click()
+      await expect(dialog, path).toBeVisible()
+      await expect(dialog.locator('a[href="https://www.instagram.com/sppdf_muni/"]'), path).toBeVisible()
+      await expect(page, path).not.toHaveURL(/#nabor$/)
+
+      await page.keyboard.press('Escape')
+      await expect(dialog, path).toBeHidden()
+    }
+  })
+
   test('sends security headers and hides x-powered-by', async ({ request }) => {
     const headers = (await request.get('http://localhost:3000/')).headers()
     expect(headers['strict-transport-security']).toContain('max-age=')
