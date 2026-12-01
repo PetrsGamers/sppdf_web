@@ -58,8 +58,8 @@ export function DivisionsSection({ divisions }: Props) {
     const slideImageUrl = slideImage?.url
     const linkLabel = slide.linkLabel ?? D.linkLabel
     return (
-      <div className="bg-white rounded-[2.5rem] p-10 flex flex-col gap-8 shadow-sm border border-stone-100">
-        <div className="w-full flex flex-col justify-center">
+      <div className="h-full bg-white rounded-[2.5rem] p-8 lg:p-10 flex flex-col lg:flex-row gap-8 shadow-sm border border-stone-100">
+        <div className="flex-1 flex flex-col">
           <div className="inline-block p-4 bg-primary/10 rounded-2xl mb-6 w-fit">
             <span
               aria-hidden="true"
@@ -69,18 +69,16 @@ export function DivisionsSection({ divisions }: Props) {
               {slide.icon}
             </span>
           </div>
-          <h3 className="text-3xl font-black font-headline mb-4 tracking-tighter">
+          <h3 className="text-3xl font-black font-headline mb-4 tracking-tighter uppercase">
             {slide.title}
           </h3>
           {slide.description && (
-            <p className="text-on-surface-variant leading-relaxed mb-8">
-              {slide.description}
-            </p>
+            <p className="text-on-surface-variant leading-relaxed mb-8">{slide.description}</p>
           )}
           {linkLabel && (
             <a
               href={slide.linkUrl || D.linkUrl}
-              className="text-primary font-bold font-headline flex items-center gap-2 hover:gap-4 transition-all"
+              className="mt-auto text-primary font-bold font-headline flex items-center gap-2 hover:gap-4 transition-all"
             >
               {linkLabel}
               <span aria-hidden="true" className="material-symbols-outlined">
@@ -89,18 +87,26 @@ export function DivisionsSection({ divisions }: Props) {
             </a>
           )}
         </div>
-        <div className="w-full flex items-center">
+        <div className="order-first lg:order-none lg:self-center w-full max-w-64 mx-auto lg:mx-0 lg:w-[44%] lg:max-w-none shrink-0">
           {slideImageUrl ? (
             <img
               alt={slideImage?.alt || slide.title}
-              className="w-full h-64 object-cover rounded-3xl"
+              className="w-full aspect-square object-cover rounded-3xl shadow-md"
               src={slideImageUrl}
               srcSet={mediaSrcSet(slideImage)}
-              sizes="(min-width: 768px) 50vw, 100vw"
+              sizes="(min-width: 1024px) 22vw, 256px"
               loading="lazy"
             />
           ) : (
-            <div className="w-full h-64 bg-stone-100 rounded-3xl" />
+            <div className="w-full aspect-square bg-primary/10 rounded-3xl flex items-center justify-center">
+              <span
+                aria-hidden="true"
+                className="material-symbols-outlined text-primary text-8xl"
+                style={{ fontVariationSettings: "'FILL' 1" }}
+              >
+                {slide.icon}
+              </span>
+            </div>
           )}
         </div>
       </div>
@@ -136,9 +142,7 @@ export function DivisionsSection({ divisions }: Props) {
                   <div key={pageIdx} className="w-full flex-shrink-0 px-1">
                     <div className="grid grid-cols-2 gap-10">
                       {items.slice(pageIdx * 2, pageIdx * 2 + 2).map((slide, i) => (
-                        <div key={slide.id ?? pageIdx * 2 + i}>
-                          {renderCard(slide)}
-                        </div>
+                        <div key={slide.id ?? pageIdx * 2 + i}>{renderCard(slide)}</div>
                       ))}
                     </div>
                   </div>
@@ -173,9 +177,7 @@ export function DivisionsSection({ divisions }: Props) {
                   key={i}
                   onClick={() => goToDesktop(i)}
                   className={`w-3 h-3 rounded-full transition-all ${
-                    i === desktopPage
-                      ? 'bg-primary w-8'
-                      : 'bg-stone-300 hover:bg-stone-400'
+                    i === desktopPage ? 'bg-primary w-8' : 'bg-stone-300 hover:bg-stone-400'
                   }`}
                   aria-label={`Přejít na stranu ${i + 1}`}
                 />
@@ -227,9 +229,7 @@ export function DivisionsSection({ divisions }: Props) {
                   key={i}
                   onClick={() => goToMobile(i)}
                   className={`w-3 h-3 rounded-full transition-all ${
-                    i === mobilePage
-                      ? 'bg-primary w-8'
-                      : 'bg-stone-300 hover:bg-stone-400'
+                    i === mobilePage ? 'bg-primary w-8' : 'bg-stone-300 hover:bg-stone-400'
                   }`}
                   aria-label={`Přejít na sekci ${i + 1}`}
                 />

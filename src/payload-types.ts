@@ -1876,7 +1876,7 @@ export interface LandingPage {
           icon: string;
           description?: string | null;
           /**
-           * Fotka na šířku. Bez obrázku se zobrazí šedá plocha.
+           * Logo nebo fotka divize, ideálně čtvercová (zobrazí se ve čtverci vedle textu). Bez obrázku se místo něj zobrazí velká ikona.
            */
           image?: (number | null) | Media;
           /**

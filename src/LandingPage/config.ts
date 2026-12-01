@@ -47,7 +47,8 @@ export const LandingPage: GlobalConfig = {
                   label: 'Štítek nad nadpisem',
                   defaultValue: D.hero.badge,
                   admin: {
-                    description: 'Malý barevný štítek nad hlavním nadpisem. Prázdné = štítek se nezobrazí.',
+                    description:
+                      'Malý barevný štítek nad hlavním nadpisem. Prázdné = štítek se nezobrazí.',
                   },
                 },
                 {
@@ -285,7 +286,11 @@ export const LandingPage: GlobalConfig = {
                       type: 'upload',
                       relationTo: 'media',
                       label: 'Obrázek',
-                      admin: { description: 'Fotka na šířku. Bez obrázku se zobrazí šedá plocha.' },
+                      admin: {
+                        description:
+                          'Logo nebo fotka divize, ideálně čtvercová (zobrazí se ve čtverci vedle textu). ' +
+                          'Bez obrázku se místo něj zobrazí velká ikona.',
+                      },
                     },
                     {
                       type: 'row',
