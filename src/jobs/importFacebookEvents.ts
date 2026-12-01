@@ -114,11 +114,13 @@ function formatPlace(place: FacebookPlace | undefined): string | undefined {
   return [...new Set(parts)].join(', ') || undefined
 }
 
-/** The calendar also shows recent events, so the import keeps the last two months up to date too. */
+/**
+ * The calendar shows the current academic year, so the import keeps every event since 1 September
+ * up to date (until the end of August that is 1 September of the previous year).
+ */
 export function importWindowStart(now = new Date()): Date {
-  const start = new Date(now)
-  start.setMonth(start.getMonth() - 2)
-  return start
+  const year = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1
+  return new Date(year, 8, 1)
 }
 
 /** All of the Page's events, past and upcoming (the Graph API returns both without `time_filter`). */
@@ -199,7 +201,12 @@ async function coverMediaId(
       const media = await payload.create({
         collection: 'media',
         data: { alt },
-        file: { data, mimetype, name: `${COVER_PREFIX}${cover.id}.${extension}`, size: data.length },
+        file: {
+          data,
+          mimetype,
+          name: `${COVER_PREFIX}${cover.id}.${extension}`,
+          size: data.length,
+        },
         context: { disableRevalidate: true },
         req,
       })
@@ -215,9 +222,18 @@ async function coverMediaId(
 /** Removes a cover the import downloaded earlier once no event uses it anymore. */
 async function dropUnusedCover(payload: Payload, req: PayloadRequest, previous: Event['image']) {
   if (!previous || typeof previous !== 'object' || !isImportedCover(previous)) return
-  const users = await payload.count({ collection: 'events', where: { image: { equals: previous.id } }, req })
+  const users = await payload.count({
+    collection: 'events',
+    where: { image: { equals: previous.id } },
+    req,
+  })
   if (users.totalDocs === 0) {
-    await payload.delete({ collection: 'media', id: previous.id, context: { disableRevalidate: true }, req })
+    await payload.delete({
+      collection: 'media',
+      id: previous.id,
+      context: { disableRevalidate: true },
+      req,
+    })
   }
 }
 
@@ -227,7 +243,9 @@ export const importFacebookEventsHandler: TaskHandler<'importFacebookEvents'> = 
   const token = process.env.FACEBOOK_PAGE_TOKEN
 
   if (!pageId || !token) {
-    payload.logger.info('Facebook import skipped: FACEBOOK_PAGE_ID or FACEBOOK_PAGE_TOKEN is not set.')
+    payload.logger.info(
+      'Facebook import skipped: FACEBOOK_PAGE_ID or FACEBOOK_PAGE_TOKEN is not set.',
+    )
     return { output: { created: 0, updated: 0, linked: 0 } }
   }
 
@@ -263,7 +281,9 @@ export const importFacebookEventsHandler: TaskHandler<'importFacebookEvents'> = 
           const { registrationUrl, slug: _slug, ...fields } = data
           return {
             ...fields,
-            ...(isImportedLink(target.registrationUrl) && { registrationUrl: registrationUrl ?? null }),
+            ...(isImportedLink(target.registrationUrl) && {
+              registrationUrl: registrationUrl ?? null,
+            }),
             ...(image && isImportedCover(target.image) && { image }),
             _status: 'published' as const,
           }
@@ -272,9 +292,16 @@ export const importFacebookEventsHandler: TaskHandler<'importFacebookEvents'> = 
         if (doc) {
           // A Facebook-only copy created before Google Calendar had the event (or before a date
           // was fixed) is merged into the Google Calendar event, so the site shows it once.
-          const twin = doc.googleCalendarEventId ? undefined : await findTwin(payload, req, data, 'google')
+          const twin = doc.googleCalendarEventId
+            ? undefined
+            : await findTwin(payload, req, data, 'google')
           if (twin) {
-            await payload.delete({ collection: 'events', id: doc.id, context: { disableRevalidate: true }, req })
+            await payload.delete({
+              collection: 'events',
+              id: doc.id,
+              context: { disableRevalidate: true },
+              req,
+            })
           }
           const target = twin ?? doc
           await payload.update({

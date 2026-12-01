@@ -6,12 +6,22 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import {
   cleanTitle,
   importFacebookEventsHandler,
+  importWindowStart,
   registrationLinkFrom,
   toEventData,
   type FacebookEvent,
 } from '@/jobs/importFacebookEvents'
 import { sameEvent, sameTitle } from '@/jobs/eventSources'
 import config from '@/payload.config'
+
+describe('importWindowStart', () => {
+  it('starts on 1 September of the current academic year', () => {
+    expect(importWindowStart(new Date(2026, 11, 1))).toEqual(new Date(2026, 8, 1))
+    expect(importWindowStart(new Date(2026, 8, 1))).toEqual(new Date(2026, 8, 1))
+    expect(importWindowStart(new Date(2027, 2, 15))).toEqual(new Date(2026, 8, 1))
+    expect(importWindowStart(new Date(2026, 7, 31))).toEqual(new Date(2025, 8, 1))
+  })
+})
 
 describe('toEventData', () => {
   it('maps a Facebook event to a website event in Prague time', () => {
@@ -85,7 +95,9 @@ describe('registrationLinkFrom', () => {
       start_time: '2030-12-03T19:00:00+0100',
       description: 'Tabulka: https://docs.google.com/spreadsheets/d/xyz/edit?usp=drivesdk',
     })
-    expect(data.registrationUrl).toBe('https://docs.google.com/spreadsheets/d/xyz/edit?usp=drivesdk')
+    expect(data.registrationUrl).toBe(
+      'https://docs.google.com/spreadsheets/d/xyz/edit?usp=drivesdk',
+    )
   })
 })
 
@@ -101,18 +113,40 @@ describe('sameTitle', () => {
 
 describe('sameEvent', () => {
   it('matches on the same Prague day by title or by start time', () => {
-    const fb = { date: '2030-12-02T20:00:00.000Z', title: 'PYŽAMOVÁ VŠE ZA 25,- PÁRTY', time: '21:00' }
+    const fb = {
+      date: '2030-12-02T20:00:00.000Z',
+      title: 'PYŽAMOVÁ VŠE ZA 25,- PÁRTY',
+      time: '21:00',
+    }
     expect(sameEvent(fb, { date: '2030-12-02T08:00:00.000Z', title: 'vše za 25 party' })).toBe(true)
-    expect(sameEvent(fb, { date: '2030-12-02T20:00:00.000Z', title: 'Večírek', time: '21:00' })).toBe(true)
-    expect(sameEvent(fb, { date: '2030-12-02T18:00:00.000Z', title: 'Večírek', time: '19:00' })).toBe(false)
-    expect(sameEvent(fb, { date: '2030-12-03T20:00:00.000Z', title: 'vše za 25 party' })).toBe(false)
+    expect(
+      sameEvent(fb, { date: '2030-12-02T20:00:00.000Z', title: 'Večírek', time: '21:00' }),
+    ).toBe(true)
+    expect(
+      sameEvent(fb, { date: '2030-12-02T18:00:00.000Z', title: 'Večírek', time: '19:00' }),
+    ).toBe(false)
+    expect(sameEvent(fb, { date: '2030-12-03T20:00:00.000Z', title: 'vše za 25 party' })).toBe(
+      false,
+    )
   })
 
   it('matches a short working name that shares a distinctive word, but not a generic one', () => {
-    const league = { date: '2030-10-07T17:30:00.000Z', title: 'SP-PDF BEERPONG LIGA // 2.KOLO 10.SEZÓNA', time: '19:30' }
-    expect(sameEvent(league, { date: '2030-10-07T00:00:00.000Z', title: 'beerpong II.' })).toBe(true)
+    const league = {
+      date: '2030-10-07T17:30:00.000Z',
+      title: 'SP-PDF BEERPONG LIGA // 2.KOLO 10.SEZÓNA',
+      time: '19:30',
+    }
+    expect(sameEvent(league, { date: '2030-10-07T00:00:00.000Z', title: 'beerpong II.' })).toBe(
+      true,
+    )
     const darts = { date: '2030-10-07T17:00:00.000Z', title: 'Turnaj v šipkách', time: '19:00' }
-    expect(sameEvent(darts, { date: '2030-10-07T15:00:00.000Z', title: 'Turnaj v piškvorkách', time: '17:00' })).toBe(false)
+    expect(
+      sameEvent(darts, {
+        date: '2030-10-07T15:00:00.000Z',
+        title: 'Turnaj v piškvorkách',
+        time: '17:00',
+      }),
+    ).toBe(false)
   })
 })
 
@@ -134,7 +168,10 @@ describe('importFacebookEventsHandler', () => {
   const graphResponse = (events: FacebookEvent[]) =>
     vi.fn(async (url: string | URL) =>
       String(url).startsWith(COVER_URL)
-        ? new Response(new Uint8Array(coverJpeg), { status: 200, headers: { 'content-type': 'image/jpeg' } })
+        ? new Response(new Uint8Array(coverJpeg), {
+            status: 200,
+            headers: { 'content-type': 'image/jpeg' },
+          })
         : new Response(JSON.stringify({ data: events }), { status: 200 }),
     )
 
@@ -197,7 +234,11 @@ describe('importFacebookEventsHandler', () => {
       where: {
         or: [
           { facebookEventId: { in: Object.values(ids) } },
-          { googleCalendarEventId: { in: ['test-google-twin', 'test-google-moved', 'test-google-lone'] } },
+          {
+            googleCalendarEventId: {
+              in: ['test-google-twin', 'test-google-moved', 'test-google-lone'],
+            },
+          },
         ],
       },
       context: { disableRevalidate: true },
@@ -217,18 +258,30 @@ describe('importFacebookEventsHandler', () => {
       where: { facebookEventId: { equals: ids.fresh } },
     })
     expect(created.docs).toHaveLength(1)
-    expect(created.docs[0]).toMatchObject({ _status: 'published', time: '18:00', duration: '2 hodiny' })
+    expect(created.docs[0]).toMatchObject({
+      _status: 'published',
+      time: '18:00',
+      duration: '2 hodiny',
+    })
     expect(created.docs[0].registrationUrl ?? null).toBeNull()
     const createdImage = created.docs[0].image
-    expect(typeof createdImage === 'object' && createdImage?.filename).toMatch(/^fb-cover-test-cover-fresh/)
+    expect(typeof createdImage === 'object' && createdImage?.filename).toMatch(
+      /^fb-cover-test-cover-fresh/,
+    )
 
     const linked = await payload.findByID({ collection: 'events', id: googleTwinId })
     expect(linked.facebookEventId).toBe(ids.twin)
     // The old Facebook-page fallback is replaced by the real sign-up link from the description.
     expect(linked.registrationUrl).toBe('https://docs.google.com/forms/d/e/test-ples/viewform')
-    expect(typeof linked.image === 'object' && linked.image?.filename).toMatch(/^fb-cover-test-cover-twin/)
+    expect(typeof linked.image === 'object' && linked.image?.filename).toMatch(
+      /^fb-cover-test-cover-twin/,
+    )
     // Facebook is the primary source, so it also sets the title, time and description.
-    expect(linked).toMatchObject({ title: 'TEST PLES PDF 2030', time: '20:00', description: twin.description })
+    expect(linked).toMatchObject({
+      title: 'TEST PLES PDF 2030',
+      time: '20:00',
+      description: twin.description,
+    })
 
     const sameFacebookEvent = await payload.find({
       collection: 'events',
@@ -243,13 +296,18 @@ describe('importFacebookEventsHandler', () => {
     expect(skipped.totalDocs).toBe(0)
   })
 
-  it('imports events from the last two months but not older ones', async () => {
-    const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString()
+  it('imports events of the current academic year but not older ones', async () => {
+    const start = importWindowStart().getTime()
+    const day = 24 * 60 * 60 * 1000
     vi.stubGlobal(
       'fetch',
       graphResponse([
-        { id: ids.recent, name: 'Test nedávná akce', start_time: daysAgo(30) },
-        { id: ids.old, name: 'Test stará akce', start_time: daysAgo(90) },
+        {
+          id: ids.recent,
+          name: 'Test akce v tomto roce',
+          start_time: new Date(start + day).toISOString(),
+        },
+        { id: ids.old, name: 'Test stará akce', start_time: new Date(start - day).toISOString() },
       ]),
     )
     await run()
@@ -279,11 +337,22 @@ describe('importFacebookEventsHandler', () => {
   it('changes nothing when the token stops working', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response(JSON.stringify({ error: { code: 190, message: 'expired' } }), { status: 400 })),
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ error: { code: 190, message: 'expired' } }), {
+            status: 400,
+          }),
+      ),
     )
-    const before = await payload.count({ collection: 'events', where: { _status: { equals: 'published' } } })
+    const before = await payload.count({
+      collection: 'events',
+      where: { _status: { equals: 'published' } },
+    })
     await expect(run()).rejects.toThrow('Facebook Graph API error 190')
-    const after = await payload.count({ collection: 'events', where: { _status: { equals: 'published' } } })
+    const after = await payload.count({
+      collection: 'events',
+      where: { _status: { equals: 'published' } },
+    })
     expect(after.totalDocs).toBe(before.totalDocs)
   })
 
@@ -340,7 +409,9 @@ describe('importFacebookEventsHandler', () => {
 
     vi.stubGlobal(
       'fetch',
-      graphResponse([{ id: ids.lone, name: 'TEST ULTIMÁTNÍ GAMENIGHT', start_time: '2030-11-25T19:00:00+0100' }]),
+      graphResponse([
+        { id: ids.lone, name: 'TEST ULTIMÁTNÍ GAMENIGHT', start_time: '2030-11-25T19:00:00+0100' },
+      ]),
     )
     await run()
 
