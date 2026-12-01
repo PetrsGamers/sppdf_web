@@ -22,7 +22,7 @@ export const landingDefaults = {
     badge: 'Spolek přátel pedagogické fakulty',
     headline: 'Inspirujeme {{budoucí}} učitele.',
     ctaPrimary: { label: 'Zapojte se do spolku', link: JOIN_LINK },
-    ctaSecondary: { label: 'Naše vize', link: '#' },
+    ctaSecondary: { label: 'Více o nás', link: '/aboutus' },
     /**
      * Shown only while no hero image is uploaded in the admin. Hotlinked mock-up asset –
      * upload a real photo in "Hlavní stránka → Úvodní blok" to stop using it.
@@ -54,8 +54,8 @@ export const landingDefaults = {
   divisions: {
     heading: 'Sekce našeho spolku',
     description: 'Vyberte si oblast, která vás zajímá, a staňte se součástí týmu SPPDF.',
-    linkLabel: 'Zjistit více',
-    linkUrl: '#',
+    linkLabel: 'Chci se přidat',
+    linkUrl: JOIN_LINK,
   },
   footer: {
     description:
@@ -71,16 +71,11 @@ export const landingDefaults = {
           { label: 'O nás', url: '/aboutus' },
           { label: 'Události', url: '/calendar' },
           { label: 'Staň se členem', url: JOIN_LINK },
-          { label: 'Partneři', url: '#' },
         ],
       },
       {
-        heading: 'Informace',
-        links: [
-          { label: 'Ochrana údajů', url: '#' },
-          { label: 'Stanovy', url: '#' },
-          { label: 'Kontakt', url: '#' },
-        ],
+        heading: 'Kontakt',
+        links: [{ label: 'sppdfmuni@gmail.com', url: 'mailto:sppdfmuni@gmail.com' }],
       },
     ],
     copyright: '© {rok} Spolek přátel pedagogické fakulty. Všechna práva vyhrazena.',

@@ -15,6 +15,28 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata(about.seo, '/aboutus')
 }
 
+function MilestonePhoto({
+  photo,
+  fallbackAlt,
+  className = '',
+}: {
+  photo: Media
+  fallbackAlt: string
+  className?: string
+}) {
+  return (
+    <img
+      alt={photo.alt || fallbackAlt}
+      className={`w-full aspect-[4/3] object-cover rounded-[1.5rem] shadow-lg ${className}`}
+      style={{ objectPosition: `${photo.focalX ?? 50}% ${photo.focalY ?? 50}%` }}
+      src={photo.url ?? undefined}
+      srcSet={mediaSrcSet(photo)}
+      sizes="(min-width: 768px) 40vw, 100vw"
+      loading="lazy"
+    />
+  )
+}
+
 /** Internal links use next/link, anything else (external, #, mailto:) a plain <a>. */
 function SmartLink({
   href,
@@ -160,36 +182,55 @@ export default async function AboutPage() {
               {/* Vertical line */}
               <div className="absolute left-6 md:left-1/2 top-0 bottom-0 w-0.5 bg-stone-200 -translate-x-1/2" />
 
-              {milestones.map((milestone, i) => (
-                <div
-                  key={milestone.id ?? i}
-                  className={`relative flex items-start mb-16 last:mb-0 ${
-                    i % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'
-                  }`}
-                >
-                  {/* Dot */}
-                  <div className="absolute left-6 md:left-1/2 w-4 h-4 bg-primary rounded-full -translate-x-1/2 mt-2 ring-4 ring-white z-10" />
-
-                  {/* Content */}
+              {milestones.map((milestone, i) => {
+                const photo =
+                  typeof milestone.image === 'object' ? (milestone.image as Media | null) : null
+                return (
                   <div
-                    className={`ml-14 md:ml-0 md:w-1/2 ${
-                      i % 2 === 0 ? 'md:pr-16 md:text-right' : 'md:pl-16'
+                    key={milestone.id ?? i}
+                    className={`relative flex items-start mb-16 last:mb-0 ${
+                      i % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'
                     }`}
                   >
-                    <span className="text-sm font-black text-primary font-headline tracking-widest uppercase">
-                      {milestone.year}
-                    </span>
-                    <h3 className="text-2xl font-black font-headline tracking-tighter mt-1 mb-2">
-                      {milestone.title}
-                    </h3>
-                    {milestone.description && (
-                      <p className="text-on-surface-variant leading-relaxed">
-                        {milestone.description}
-                      </p>
+                    {/* Dot */}
+                    <div className="absolute left-6 md:left-1/2 w-4 h-4 bg-primary rounded-full -translate-x-1/2 mt-2 ring-4 ring-white z-10" />
+
+                    {/* Content */}
+                    <div
+                      className={`ml-14 md:ml-0 md:w-1/2 ${
+                        i % 2 === 0 ? 'md:pr-16 md:text-right' : 'md:pl-16'
+                      }`}
+                    >
+                      <span className="text-sm font-black text-primary font-headline tracking-widest uppercase">
+                        {milestone.year}
+                      </span>
+                      <h3 className="text-2xl font-black font-headline tracking-tighter mt-1 mb-2">
+                        {milestone.title}
+                      </h3>
+                      {milestone.description && (
+                        <p className="text-on-surface-variant leading-relaxed">
+                          {milestone.description}
+                        </p>
+                      )}
+                      {photo?.url && (
+                        <MilestonePhoto
+                          photo={photo}
+                          fallbackAlt={milestone.title}
+                          className="md:hidden mt-6"
+                        />
+                      )}
+                    </div>
+
+                    {photo?.url && (
+                      <div
+                        className={`hidden md:block md:w-1/2 ${i % 2 === 0 ? 'md:pl-16' : 'md:pr-16'}`}
+                      >
+                        <MilestonePhoto photo={photo} fallbackAlt={milestone.title} />
+                      </div>
                     )}
                   </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
           </div>
         </section>
@@ -211,7 +252,8 @@ export default async function AboutPage() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
               {teamMembers.map((member) => {
-                const photo = typeof member.photo === 'object' ? (member.photo as Media | null) : null
+                const photo =
+                  typeof member.photo === 'object' ? (member.photo as Media | null) : null
                 return (
                   <div
                     key={member.id}

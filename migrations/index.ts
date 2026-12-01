@@ -4,6 +4,8 @@ import * as migration_20261125_190446_facebook_event_id from './20261125_190446_
 import * as migration_20261125_194952_event_image_and_facebook_button from './20261125_194952_event_image_and_facebook_button';
 import * as migration_20261201_120327_about_texts from './20261201_120327_about_texts';
 import * as migration_20261201_121800_join_modal from './20261201_121800_join_modal';
+import * as migration_20261201_124225_milestone_photos from './20261201_124225_milestone_photos';
+import * as migration_20261201_125033_homepage_link_defaults from './20261201_125033_homepage_link_defaults';
 
 export const migrations = [
   {
@@ -34,6 +36,16 @@ export const migrations = [
   {
     up: migration_20261201_121800_join_modal.up,
     down: migration_20261201_121800_join_modal.down,
-    name: '20261201_121800_join_modal'
+    name: '20261201_121800_join_modal',
+  },
+  {
+    up: migration_20261201_124225_milestone_photos.up,
+    down: migration_20261201_124225_milestone_photos.down,
+    name: '20261201_124225_milestone_photos',
+  },
+  {
+    up: migration_20261201_125033_homepage_link_defaults.up,
+    down: migration_20261201_125033_homepage_link_defaults.down,
+    name: '20261201_125033_homepage_link_defaults'
   },
 ];

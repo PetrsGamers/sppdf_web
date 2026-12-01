@@ -150,6 +150,16 @@ export const AboutPage: GlobalConfig = {
                       ],
                     },
                     { name: 'description', type: 'textarea', label: 'Text' },
+                    {
+                      name: 'image',
+                      type: 'upload',
+                      relationTo: 'media',
+                      label: 'Fotka',
+                      admin: {
+                        description:
+                          'Nepovinné. Na počítači se zobrazí na druhé straně časové osy, na mobilu pod textem.',
+                      },
+                    },
                   ],
                 },
               ],

@@ -2051,6 +2051,10 @@ export interface AboutPage {
           year: string;
           title: string;
           description?: string | null;
+          /**
+           * Nepovinné. Na počítači se zobrazí na druhé straně časové osy, na mobilu pod textem.
+           */
+          image?: (number | null) | Media;
           id?: string | null;
         }[]
       | null;
@@ -2421,6 +2425,7 @@ export interface AboutPageSelect<T extends boolean = true> {
               year?: T;
               title?: T;
               description?: T;
+              image?: T;
               id?: T;
             };
       };
