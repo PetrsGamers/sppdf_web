@@ -1140,6 +1140,16 @@ For deeper exploration of specific topics, refer to the context files located in
 - Examples: https://github.com/payloadcms/payload/tree/main/examples
 - Templates: https://github.com/payloadcms/payload/tree/main/templates
 
+## Agent skills
+
+### Issue tracker
+
+Issues live as tasks in the Orbit project "SPPDF web" (key `SPPDF`), worked through the Orbit MCP tools. See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
