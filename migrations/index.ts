@@ -3,6 +3,7 @@ import * as migration_20261112_204942_release_content_and_payload_3_93 from './2
 import * as migration_20261125_190446_facebook_event_id from './20261125_190446_facebook_event_id';
 import * as migration_20261125_194952_event_image_and_facebook_button from './20261125_194952_event_image_and_facebook_button';
 import * as migration_20261201_120327_about_texts from './20261201_120327_about_texts';
+import * as migration_20261201_121800_join_modal from './20261201_121800_join_modal';
 
 export const migrations = [
   {
@@ -28,6 +29,11 @@ export const migrations = [
   {
     up: migration_20261201_120327_about_texts.up,
     down: migration_20261201_120327_about_texts.down,
-    name: '20261201_120327_about_texts'
+    name: '20261201_120327_about_texts',
+  },
+  {
+    up: migration_20261201_121800_join_modal.up,
+    down: migration_20261201_121800_join_modal.down,
+    name: '20261201_121800_join_modal'
   },
 ];

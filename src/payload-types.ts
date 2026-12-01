@@ -352,7 +352,7 @@ export interface Event {
    */
   image?: (number | null) | Media;
   /**
-   * Kam vede tlačítko „Registrovat se“ v kalendáři (např. odkaz na Google formulář). Když necháte prázdné, použije se výchozí odkaz ze Stránky Kalendář; pokud není ani ten, tlačítko se nezobrazí. Odkaz na stránku tohoto webu začíná lomítkem (např. /calendar nebo /aboutus). Odkaz na jiný web zadejte celý včetně https:// (např. https://www.instagram.com/…). Lze použít i mailto:email@example.cz nebo tel:+420…
+   * Kam vede tlačítko „Registrovat se“ v kalendáři (např. odkaz na Google formulář). Když necháte prázdné, použije se výchozí odkaz ze Stránky Kalendář; pokud není ani ten, tlačítko se nezobrazí. Odkaz na stránku tohoto webu začíná lomítkem (např. /calendar nebo /aboutus). Odkaz na jiný web zadejte celý včetně https:// (např. https://www.instagram.com/…). Lze použít i mailto:email@example.cz nebo tel:+420…. Odkaz #nabor otevře okno s informacemi o náboru (texty v Hlavní stránka → Nábor).
    */
   registrationUrl?: string | null;
   /**
@@ -1818,7 +1818,7 @@ export interface LandingPage {
        */
       label?: string | null;
       /**
-       * Hodnota # znamená, že tlačítko nikam nevede. Odkaz na stránku tohoto webu začíná lomítkem (např. /calendar nebo /aboutus). Odkaz na jiný web zadejte celý včetně https:// (např. https://www.instagram.com/…). Lze použít i mailto:email@example.cz nebo tel:+420…
+       * Hodnota # znamená, že tlačítko nikam nevede. Odkaz na stránku tohoto webu začíná lomítkem (např. /calendar nebo /aboutus). Odkaz na jiný web zadejte celý včetně https:// (např. https://www.instagram.com/…). Lze použít i mailto:email@example.cz nebo tel:+420…. Odkaz #nabor otevře okno s informacemi o náboru (texty v Hlavní stránka → Nábor).
        */
       link?: string | null;
     };
@@ -1828,7 +1828,7 @@ export interface LandingPage {
        */
       label?: string | null;
       /**
-       * Hodnota # znamená, že tlačítko nikam nevede. Odkaz na stránku tohoto webu začíná lomítkem (např. /calendar nebo /aboutus). Odkaz na jiný web zadejte celý včetně https:// (např. https://www.instagram.com/…). Lze použít i mailto:email@example.cz nebo tel:+420…
+       * Hodnota # znamená, že tlačítko nikam nevede. Odkaz na stránku tohoto webu začíná lomítkem (např. /calendar nebo /aboutus). Odkaz na jiný web zadejte celý včetně https:// (např. https://www.instagram.com/…). Lze použít i mailto:email@example.cz nebo tel:+420…. Odkaz #nabor otevře okno s informacemi o náboru (texty v Hlavní stránka → Nábor).
        */
       link?: string | null;
     };
@@ -1857,7 +1857,7 @@ export interface LandingPage {
     ctaText?: string | null;
     ctaButtonLabel?: string | null;
     /**
-     * Obvykle /calendar. Odkaz na stránku tohoto webu začíná lomítkem (např. /calendar nebo /aboutus). Odkaz na jiný web zadejte celý včetně https:// (např. https://www.instagram.com/…). Lze použít i mailto:email@example.cz nebo tel:+420…
+     * Obvykle /calendar. Odkaz na stránku tohoto webu začíná lomítkem (např. /calendar nebo /aboutus). Odkaz na jiný web zadejte celý včetně https:// (např. https://www.instagram.com/…). Lze použít i mailto:email@example.cz nebo tel:+420…. Odkaz #nabor otevře okno s informacemi o náboru (texty v Hlavní stránka → Nábor).
      */
     ctaButtonLink?: string | null;
   };
@@ -1884,7 +1884,7 @@ export interface LandingPage {
            */
           linkLabel?: string | null;
           /**
-           * Odkaz na stránku tohoto webu začíná lomítkem (např. /calendar nebo /aboutus). Odkaz na jiný web zadejte celý včetně https:// (např. https://www.instagram.com/…). Lze použít i mailto:email@example.cz nebo tel:+420…
+           * Odkaz na stránku tohoto webu začíná lomítkem (např. /calendar nebo /aboutus). Odkaz na jiný web zadejte celý včetně https:// (např. https://www.instagram.com/…). Lze použít i mailto:email@example.cz nebo tel:+420…. Odkaz #nabor otevře okno s informacemi o náboru (texty v Hlavní stránka → Nábor).
            */
           linkUrl?: string | null;
           id?: string | null;
@@ -1899,7 +1899,7 @@ export interface LandingPage {
       | {
           label: string;
           /**
-           * Např. /, /aboutus nebo /calendar. Odkaz na stránku tohoto webu začíná lomítkem (např. /calendar nebo /aboutus). Odkaz na jiný web zadejte celý včetně https:// (např. https://www.instagram.com/…). Lze použít i mailto:email@example.cz nebo tel:+420…
+           * Např. /, /aboutus nebo /calendar. Odkaz na stránku tohoto webu začíná lomítkem (např. /calendar nebo /aboutus). Odkaz na jiný web zadejte celý včetně https:// (např. https://www.instagram.com/…). Lze použít i mailto:email@example.cz nebo tel:+420…. Odkaz #nabor otevře okno s informacemi o náboru (texty v Hlavní stránka → Nábor).
            */
           url: string;
           id?: string | null;
@@ -1910,7 +1910,7 @@ export interface LandingPage {
      */
     ctaLabel?: string | null;
     /**
-     * Např. odkaz na přihlášku do spolku. Hodnota # znamená, že tlačítko nikam nevede. Odkaz na stránku tohoto webu začíná lomítkem (např. /calendar nebo /aboutus). Odkaz na jiný web zadejte celý včetně https:// (např. https://www.instagram.com/…). Lze použít i mailto:email@example.cz nebo tel:+420…
+     * Např. odkaz na přihlášku do spolku. Hodnota # znamená, že tlačítko nikam nevede. Odkaz na stránku tohoto webu začíná lomítkem (např. /calendar nebo /aboutus). Odkaz na jiný web zadejte celý včetně https:// (např. https://www.instagram.com/…). Lze použít i mailto:email@example.cz nebo tel:+420…. Odkaz #nabor otevře okno s informacemi o náboru (texty v Hlavní stránka → Nábor).
      */
     ctaLink?: string | null;
   };
@@ -1930,7 +1930,7 @@ export interface LandingPage {
            */
           icon: string;
           /**
-           * Odkaz na stránku tohoto webu začíná lomítkem (např. /calendar nebo /aboutus). Odkaz na jiný web zadejte celý včetně https:// (např. https://www.instagram.com/…). Lze použít i mailto:email@example.cz nebo tel:+420…
+           * Odkaz na stránku tohoto webu začíná lomítkem (např. /calendar nebo /aboutus). Odkaz na jiný web zadejte celý včetně https:// (např. https://www.instagram.com/…). Lze použít i mailto:email@example.cz nebo tel:+420…. Odkaz #nabor otevře okno s informacemi o náboru (texty v Hlavní stránka → Nábor).
            */
           url: string;
           id?: string | null;
@@ -1946,7 +1946,7 @@ export interface LandingPage {
             | {
                 label: string;
                 /**
-                 * Odkaz na stránku tohoto webu začíná lomítkem (např. /calendar nebo /aboutus). Odkaz na jiný web zadejte celý včetně https:// (např. https://www.instagram.com/…). Lze použít i mailto:email@example.cz nebo tel:+420…
+                 * Odkaz na stránku tohoto webu začíná lomítkem (např. /calendar nebo /aboutus). Odkaz na jiný web zadejte celý včetně https:// (např. https://www.instagram.com/…). Lze použít i mailto:email@example.cz nebo tel:+420…. Odkaz #nabor otevře okno s informacemi o náboru (texty v Hlavní stránka → Nábor).
                  */
                 url: string;
                 id?: string | null;
@@ -1963,6 +1963,21 @@ export interface LandingPage {
      * Malý šedý text vpravo dole. Prázdné = nezobrazí se.
      */
     credit?: string | null;
+  };
+  joinModal?: {
+    heading?: string | null;
+    /**
+     * Např. kdy nábor probíhá a kde se o něm člověk dozví.
+     */
+    text?: string | null;
+    /**
+     * Prázdné = tlačítko se nezobrazí.
+     */
+    buttonLabel?: string | null;
+    /**
+     * Odkaz na stránku tohoto webu začíná lomítkem (např. /calendar nebo /aboutus). Odkaz na jiný web zadejte celý včetně https:// (např. https://www.instagram.com/…). Lze použít i mailto:email@example.cz nebo tel:+420…. Odkaz #nabor otevře okno s informacemi o náboru (texty v Hlavní stránka → Nábor).
+     */
+    buttonLink?: string | null;
   };
   seo?: {
     /**
@@ -2055,7 +2070,7 @@ export interface AboutPage {
      */
     primaryLabel?: string | null;
     /**
-     * Např. odkaz na přihlášku. Hodnota # znamená, že tlačítko nikam nevede. Odkaz na stránku tohoto webu začíná lomítkem (např. /calendar nebo /aboutus). Odkaz na jiný web zadejte celý včetně https:// (např. https://www.instagram.com/…). Lze použít i mailto:email@example.cz nebo tel:+420…
+     * Např. odkaz na přihlášku. Hodnota # znamená, že tlačítko nikam nevede. Odkaz na stránku tohoto webu začíná lomítkem (např. /calendar nebo /aboutus). Odkaz na jiný web zadejte celý včetně https:// (např. https://www.instagram.com/…). Lze použít i mailto:email@example.cz nebo tel:+420…. Odkaz #nabor otevře okno s informacemi o náboru (texty v Hlavní stránka → Nábor).
      */
     primaryLink?: string | null;
     /**
@@ -2063,7 +2078,7 @@ export interface AboutPage {
      */
     secondaryLabel?: string | null;
     /**
-     * Odkaz na stránku tohoto webu začíná lomítkem (např. /calendar nebo /aboutus). Odkaz na jiný web zadejte celý včetně https:// (např. https://www.instagram.com/…). Lze použít i mailto:email@example.cz nebo tel:+420…
+     * Odkaz na stránku tohoto webu začíná lomítkem (např. /calendar nebo /aboutus). Odkaz na jiný web zadejte celý včetně https:// (např. https://www.instagram.com/…). Lze použít i mailto:email@example.cz nebo tel:+420…. Odkaz #nabor otevře okno s informacemi o náboru (texty v Hlavní stránka → Nábor).
      */
     secondaryLink?: string | null;
   };
@@ -2099,7 +2114,7 @@ export interface CalendarPage {
     academicYearLabel?: string | null;
     registerButtonLabel?: string | null;
     /**
-     * Použije se u akcí, které nemají vlastní „Odkaz na registraci“. Když necháte prázdné, tlačítko se u takových akcí nezobrazí. Odkaz na stránku tohoto webu začíná lomítkem (např. /calendar nebo /aboutus). Odkaz na jiný web zadejte celý včetně https:// (např. https://www.instagram.com/…). Lze použít i mailto:email@example.cz nebo tel:+420…
+     * Použije se u akcí, které nemají vlastní „Odkaz na registraci“. Když necháte prázdné, tlačítko se u takových akcí nezobrazí. Odkaz na stránku tohoto webu začíná lomítkem (např. /calendar nebo /aboutus). Odkaz na jiný web zadejte celý včetně https:// (např. https://www.instagram.com/…). Lze použít i mailto:email@example.cz nebo tel:+420…. Odkaz #nabor otevře okno s informacemi o náboru (texty v Hlavní stránka → Nábor).
      */
     defaultRegistrationUrl?: string | null;
     /**
@@ -2351,6 +2366,14 @@ export interface LandingPageSelect<T extends boolean = true> {
             };
         copyright?: T;
         credit?: T;
+      };
+  joinModal?:
+    | T
+    | {
+        heading?: T;
+        text?: T;
+        buttonLabel?: T;
+        buttonLink?: T;
       };
   seo?:
     | T

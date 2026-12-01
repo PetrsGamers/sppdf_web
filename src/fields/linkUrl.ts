@@ -7,7 +7,8 @@ const ALLOWED_PREFIXES = ['/', '#', 'http://', 'https://', 'mailto:', 'tel:']
 export const LINK_HELP =
   'Odkaz na stránku tohoto webu začíná lomítkem (např. /calendar nebo /aboutus). ' +
   'Odkaz na jiný web zadejte celý včetně https:// (např. https://www.instagram.com/…). ' +
-  'Lze použít i mailto:email@example.cz nebo tel:+420…'
+  'Lze použít i mailto:email@example.cz nebo tel:+420…. ' +
+  'Odkaz #nabor otevře okno s informacemi o náboru (texty v Hlavní stránka → Nábor).'
 
 export const validateLinkUrl: TextFieldSingleValidation = (value, options) => {
   const base = text(value, options)

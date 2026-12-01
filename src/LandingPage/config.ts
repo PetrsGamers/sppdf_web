@@ -487,6 +487,52 @@ export const LandingPage: GlobalConfig = {
             },
           ],
         },
+        {
+          label: 'Nábor',
+          description:
+            'Okno, které se otevře po kliknutí na odkaz #nabor, třeba na tlačítka „Zapojte se do spolku“, ' +
+            '„Přidej se k nám“ nebo „Staň se členem“.',
+          fields: [
+            {
+              name: 'joinModal',
+              type: 'group',
+              label: false,
+              fields: [
+                {
+                  name: 'heading',
+                  type: 'text',
+                  label: 'Nadpis',
+                  defaultValue: D.joinModal.heading,
+                },
+                {
+                  name: 'text',
+                  type: 'textarea',
+                  label: 'Text',
+                  defaultValue: D.joinModal.text,
+                  admin: { description: 'Např. kdy nábor probíhá a kde se o něm člověk dozví.' },
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'buttonLabel',
+                      type: 'text',
+                      label: 'Text tlačítka',
+                      defaultValue: D.joinModal.buttonLabel,
+                      admin: { width: '50%', description: 'Prázdné = tlačítko se nezobrazí.' },
+                    },
+                    linkUrlField({
+                      name: 'buttonLink',
+                      label: 'Odkaz tlačítka',
+                      defaultValue: D.joinModal.buttonLink,
+                      width: '50%',
+                    }),
+                  ],
+                },
+              ],
+            },
+          ],
+        },
         pageSeoTab(D.seo),
       ],
     },

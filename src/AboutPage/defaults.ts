@@ -1,3 +1,5 @@
+import { JOIN_LINK } from '@/LandingPage/defaults'
+
 /**
  * Default content of the "Stránka O nás" global (the text that used to be hardcoded in
  * src/app/(landing)/aboutus/page.tsx). Used as `defaultValue` and as component fallback.
@@ -75,7 +77,7 @@ export const aboutDefaults = {
     heading: 'Chceš chystat akce s námi?',
     text: 'Přidej se do některé z našich divizí.',
     primaryLabel: 'Přidej se k nám',
-    primaryLink: '#',
+    primaryLink: JOIN_LINK,
     secondaryLabel: 'Prohlédnout akce',
     secondaryLink: '/calendar',
   },
