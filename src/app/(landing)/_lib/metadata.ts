@@ -15,10 +15,17 @@ type PageSeo =
   | null
   | undefined
 
-/** Best URL of an uploaded image for social previews (the 1200×630 "og" crop when available). */
-export function mediaUrl(media: (number | null) | Media | undefined): string | undefined {
+type ShareImage = { url: string; width?: number; height?: number }
+
+/**
+ * The 1200×630 "og" crop of an upload when it exists. The size goes out as og:image:width and
+ * og:image:height, without which Facebook leaves the image out of the very first share.
+ */
+function shareImage(media: (number | null) | Media | undefined): ShareImage | undefined {
   if (!media || typeof media !== 'object') return undefined
-  return media.sizes?.og?.url || media.url || undefined
+  const image = media.sizes?.og?.url ? media.sizes.og : media
+  if (!image.url) return undefined
+  return { url: image.url, width: image.width ?? undefined, height: image.height ?? undefined }
 }
 
 /** Site-wide metadata defaults from "Nastavení webu", used by every root layout. */
@@ -26,8 +33,9 @@ export async function buildSiteMetadata(): Promise<Metadata> {
   const settings = await getGlobal('site-settings')
   const title = settings.seo?.defaultTitle || siteDefaults.seo.defaultTitle
   const description = settings.seo?.defaultDescription || siteDefaults.seo.defaultDescription
-  const favicon = mediaUrl(settings.favicon) || siteDefaults.faviconUrl
-  const ogImage = mediaUrl(settings.seo?.ogImage)
+  const favicon =
+    (typeof settings.favicon === 'object' && settings.favicon?.url) || siteDefaults.faviconUrl
+  const ogImage = shareImage(settings.seo?.ogImage)
 
   return {
     metadataBase: new URL(getServerSideURL()),
@@ -40,7 +48,7 @@ export async function buildSiteMetadata(): Promise<Metadata> {
       siteName: settings.siteName || siteDefaults.siteName,
       title,
       description,
-      images: ogImage ? [{ url: ogImage }] : undefined,
+      images: ogImage ? [ogImage] : undefined,
     },
   }
 }
@@ -57,8 +65,8 @@ export async function buildPageMetadata(seo: PageSeo, path: string): Promise<Met
   const title = seo?.title || settings.seo?.defaultTitle || siteDefaults.seo.defaultTitle
   const description =
     seo?.description || settings.seo?.defaultDescription || siteDefaults.seo.defaultDescription
-  const image = mediaUrl(seo?.image) || mediaUrl(settings.seo?.ogImage)
-  const images = image ? [{ url: image }] : undefined
+  const image = shareImage(seo?.image) || shareImage(settings.seo?.ogImage)
+  const images = image ? [image] : undefined
 
   return {
     title: { absolute: title },

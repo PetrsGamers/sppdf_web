@@ -10,19 +10,13 @@ import { defaultLexical } from '@/fields/defaultLexical'
 import { AboutPage } from './AboutPage/config'
 import { CalendarPage } from './CalendarPage/config'
 import { SiteSettings } from './SiteSettings/config'
-import { Categories } from './collections/Categories'
 import { Events } from './collections/Events'
 import { Media } from './collections/Media'
-import { Pages } from './collections/Pages'
-import { Posts } from './collections/Posts'
 import { TeamMembers } from './collections/TeamMembers'
 import { Users } from './collections/Users'
-import { Footer } from './Footer/config'
-import { Header } from './Header/config'
 import { importFacebookEventsHandler } from './jobs/importFacebookEvents'
 import { syncGoogleCalendarHandler } from './jobs/syncGoogleCalendar'
 import { LandingPage } from './LandingPage/config'
-import { plugins } from './plugins'
 import { getServerSideURL } from './utilities/getURL'
 
 const filename = fileURLToPath(import.meta.url)
@@ -69,28 +63,6 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
     user: Users.slug,
-    livePreview: {
-      breakpoints: [
-        {
-          label: 'Mobile',
-          name: 'mobile',
-          width: 375,
-          height: 667,
-        },
-        {
-          label: 'Tablet',
-          name: 'tablet',
-          width: 768,
-          height: 1024,
-        },
-        {
-          label: 'Desktop',
-          name: 'desktop',
-          width: 1440,
-          height: 900,
-        },
-      ],
-    },
   },
   // This config helps us configure global or default features that the other editors can inherit
   editor: defaultLexical,
@@ -103,19 +75,16 @@ export default buildConfig({
     migrationDir: './migrations',
   }),
   // Order matters: it is the order of groups and items in the admin sidebar.
-  // Pages, Posts, Categories, Header and Footer are unused template leftovers (hidden in admin,
-  // see src/utilities/templateAdmin.ts) – kept registered so their DB tables stay untouched.
-  collections: [TeamMembers, Media, Events, Users, Pages, Posts, Categories],
+  collections: [TeamMembers, Media, Events, Users],
   serverURL: getServerSideURL(),
   cors: [getServerSideURL()].filter(Boolean),
   csrf: [getServerSideURL()].filter(Boolean),
-  globals: [LandingPage, AboutPage, CalendarPage, SiteSettings, Header, Footer],
+  globals: [LandingPage, AboutPage, CalendarPage, SiteSettings],
   i18n: {
     // Admin UI in Czech; editors can switch to English in their account settings.
     supportedLanguages: { cs, en },
     fallbackLanguage: 'cs',
   },
-  plugins,
   secret: process.env.PAYLOAD_SECRET,
   sharp,
   typescript: {

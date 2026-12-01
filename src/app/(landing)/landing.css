@@ -1,7 +1,5 @@
 @import 'tailwindcss';
 
-@config '../../../tailwind.config.mjs';
-
 @custom-variant md (@media (width >= 48rem));
 @custom-variant lg (@media (width >= 64rem));
 

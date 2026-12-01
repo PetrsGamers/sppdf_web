@@ -31,8 +31,8 @@ const materialSymbols = localFont({
 })
 
 /**
- * The site's <html> with fonts, styles, navigation and footer. The app has several root
- * layouts ((landing), the template's (frontend)) plus global-not-found, and all of them use it.
+ * The site's <html> with fonts, styles, navigation and footer, shared by the (landing) root
+ * layout and app/global-not-found.tsx.
  */
 export async function SiteShell({ children }: { children: React.ReactNode }) {
   const [landingPage, settings] = await Promise.all([

@@ -8,7 +8,7 @@ Website of SPPDF (Spolek přátel pedagogické fakulty), an association of stude
 - Admin panel: https://sppdfmuni.petrhybl.com/admin
 - Hosting: [Coolify](https://coolify.io)
 
-The project is a fork of the [Payload "website" template](https://github.com/payloadcms/payload/tree/main/templates/website). The public site is a custom set of Czech landing pages (`/`, `/aboutus`, `/calendar`) edited through Payload. Events are pulled automatically from the association's public Google Calendar. Most of the template's blog/pages machinery is still in the codebase but is not part of the real site (see [Project structure](#project-structure)).
+The project is a fork of the [Payload "website" template](https://github.com/payloadcms/payload/tree/main/templates/website). The public site is a custom set of Czech landing pages (`/`, `/aboutus`, `/calendar`) edited through Payload. Events are pulled automatically from the association's public Google Calendar and Facebook Page. The template's blog, pages, search, forms and redirects were removed in December 2026.
 
 ## Tech stack
 
@@ -35,36 +35,19 @@ src/
 │   │   ├── _components/        # SiteShell, NotFoundContent, LandingHero, LandingNav, ...
 │   │   └── landing.css
 │   ├── (payload)/              # Payload admin (/admin) and API (/api/*)
-│   ├── (frontend)/             # template leftovers: /[slug], /posts, /search, sitemaps, preview
 │   └── global-not-found.tsx    # styled 404 for URLs that match no route
-├── LandingPage/                # LandingPage global (config + revalidation hook)
+├── LandingPage/, AboutPage/, CalendarPage/, SiteSettings/   # globals (config + defaults)
 ├── collections/
 │   ├── Events/                 # events shown on / and /calendar
 │   ├── TeamMembers/            # people shown on /aboutus
 │   ├── Media.ts                # uploads, stored in public/media
-│   ├── Users/                  # admin accounts
-│   └── Pages/, Posts/, Categories.ts   # template leftovers
+│   └── Users/                  # admin accounts
 ├── jobs/
-│   └── syncGoogleCalendar.ts   # Google Calendar -> Events task
+│   ├── syncGoogleCalendar.ts   # Google Calendar -> Events task
+│   └── importFacebookEvents.ts # Facebook Page events -> Events task
 ├── payload.config.ts           # DB adapter, collections/globals, jobs, onInit deploy sync
-├── payload-types.ts            # generated (npm run generate:types)
-└── Header/, Footer/, blocks/, heros/, search/, plugins/, ...   # template code
+└── payload-types.ts            # generated (npm run generate:types)
 ```
-
-What is actually used by the live site:
-
-- **`src/app/(landing)`**: all public pages.
-- **Globals**: `LandingPage` (`src/LandingPage/config.ts`).
-- **Collections**: `Events`, `TeamMembers`, `Media`, `Users`.
-- **Jobs**: `syncGoogleCalendar` (`src/jobs/syncGoogleCalendar.ts`, registered in `src/payload.config.ts`).
-
-Still in the codebase from the template, but not part of the SPPDF site:
-
-- the `(frontend)` routes: `/[slug]`, `/posts`, `/search`, `/next/preview`, `pages-sitemap.xml`, `posts-sitemap.xml`;
-- the `Pages`, `Posts` and `Categories` collections and the `Header` and `Footer` globals;
-- the form-builder, search, SEO, redirects and nested-docs plugins (`src/plugins/index.ts`).
-
-Their API is closed to anonymous visitors (`templateAccess` in `src/utilities/templateAdmin.ts`), and the `(frontend)` group renders the site's own shell, so its 404 page looks like the rest of the site.
 
 `AGENTS.md` contains general Payload coding guidelines for AI assistants. Its "Project Structure" section is generic and does not describe this repo.
 
@@ -101,7 +84,6 @@ Schema push is disabled (`push: false`), so `npm run dev` does **not** create ta
 | `FACEBOOK_PAGE_ID`, `FACEBOOK_PAGE_TOKEN` | optional | runtime | Facebook Page whose public Events are imported, and a never-expiring Page access token for it. Without them the [Facebook import](#facebook-events-import) skips quietly. |
 | `GOOGLE_API_KEY`                                                                                                                  | yes, for calendar sync | runtime             | Google API key with the Google Calendar API enabled. Without it every sync run throws. The rest of the site works without it.                                                                                                                                                                                                                            |
 | `CRON_SECRET`                                                                                                                     | optional               | runtime             | Lets external callers run the jobs endpoint with `Authorization: Bearer <CRON_SECRET>`. If unset, only logged-in admin users can call `/api/payload-jobs/run`. In-process scheduling does not need it.                                                                                                                                                   |
-| `PREVIEW_SECRET`                                                                                                                  | optional               | runtime             | Shared secret for the template's draft preview route (`/next/preview`), which only the `Pages`/`Posts` collections use.                                                                                                                                                                                                                                  |
 | `DEPLOYMENT_ID`                                                                                                                   | optional               | runtime             | Overrides the deployment identity used for the [once-per-deployment calendar sync](#once-per-deployment-sync). Change it to force a sync on the next boot.                                                                                                                                                                                               |
 | `SOURCE_COMMIT`, `COOLIFY_CONTAINER_NAME`, `HOSTNAME`                                                                             | set by platform        | runtime             | Fallback deployment identities, in that order after `DEPLOYMENT_ID`. Don't set these by hand.                                                                                                                                                                                                                                                            |
 | `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_GIT_COMMIT_SHA`, `RAILWAY_GIT_COMMIT_SHA`, `RENDER_GIT_COMMIT`, `HEROKU_RELEASE_VERSION` | n/a                    | —                   | Template and other-platform fallbacks read by the code. Not used on Coolify.                                                                                                                                                                                                                                                                             |
@@ -154,8 +136,6 @@ The admin is in Czech (each user can switch to English in their account settings
 | Site name, logo, favicon, default SEO/share image, 404 texts     | Nastavení → **Nastavení webu**                                                                     |
 | Page title, description and share image per page                 | tab **SEO a sdílení** in each page global                                                          |
 | Users                                                            | Nastavení → **Uživatelé**                                                                          |
-
-The template collections the site doesn't use (Pages, Posts, Categories, Redirects, Forms, Form submissions, Search, Header, Footer) are hidden from the admin but keep their data, and only logged-in users can read them through the API. Set `PAYLOAD_SHOW_TEMPLATE_COLLECTIONS=true` to show them.
 
 Notes:
 
@@ -230,7 +210,7 @@ The app runs as a long-running Node server (`npm run build` → `npm start`, por
 - **Build pack.** Coolify's Nixpacks (Node) build pack, which uses `package-lock.json`, `npm run build` and `npm start`. There is no Dockerfile. Nixpacks reads the Node version from `engines`; you can also pin it with `NIXPACKS_NODE_VERSION=22`.
 - **Security headers.** `next.config.js` sets HSTS, `X-Content-Type-Options`, `Referrer-Policy` and `X-Frame-Options: SAMEORIGIN` (not `DENY`, because the admin's live preview frames the site), and turns off `x-powered-by`.
 - **Build-time variables.** `DATABASE_URL`, `PAYLOAD_SECRET` and `NEXT_PUBLIC_SERVER_URL` must be available to the **build** (mark them "Build Variable" in Coolify). The build prerenders `/`, `/aboutus` and `/calendar` from the database, and the `postbuild` step generates the sitemap and robots.txt from `NEXT_PUBLIC_SERVER_URL`. The database must therefore be reachable from the build.
-- **Runtime variables.** All of the above, plus `GOOGLE_API_KEY`, and optionally `CRON_SECRET`, `PREVIEW_SECRET` and `DEPLOYMENT_ID`.
+- **Runtime variables.** All of the above, plus `GOOGLE_API_KEY`, and optionally `CRON_SECRET` and `DEPLOYMENT_ID`.
 - **Migrations.** `npm run build` runs pending migrations first (`prebuild`), so the build needs `DATABASE_URL` and network access to the database. Changes are applied before the new container serves traffic; keep migrations additive so the old container keeps working during the switch.
 - **Persistent storage for uploads.** `Media` stores files on the local filesystem in `public/media` (`/app/public/media` under Nixpacks). Mount a **persistent volume** there. Otherwise every redeploy loses all uploaded images, while the DB rows still point to them.
 - **Calendar sync on deploy.** See [Once-per-deployment sync](#once-per-deployment-sync). Leave `DEPLOYMENT_ID` unset normally and use it only to force a sync. `onInit` also runs during `next build`, so a sync can be triggered at build time if a deployment identity variable is present there.
@@ -259,7 +239,7 @@ Run with `npm run <script>`.
 - **Integration (Vitest).** `npm run test:int` runs `tests/int/**/*.int.spec.ts` in jsdom and loads `.env`. It boots Payload against `DATABASE_URL`, which therefore must point to a migrated database. Use a local/dev DB, not production.
 - **E2E (Playwright).** `npm run test:e2e`. The config's `webServer` command is `npm run dev` with `reuseExistingServer: true`, so an already running server on port 3000 is reused. Run `npx playwright install chromium` once.
   - `admin.e2e.spec.ts` seeds and removes a `dev@payloadcms.com` test user, so run it against a dev database.
-  - `frontend.e2e.spec.ts` checks the public pages, the 404 page, the mobile menu, the security headers and the sitemap.
+  - `frontend.e2e.spec.ts` checks the public pages, the 404 page, the mobile menu, the security headers, the sitemap and that the removed template routes answer 404.
 
 `npm test` runs both suites.
 
