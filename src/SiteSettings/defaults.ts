@@ -6,7 +6,7 @@ export const siteDefaults = {
   seo: {
     defaultTitle: 'SPPDF | Spolek přátel pedagogické fakulty',
     defaultDescription:
-      'Jsme komunita, která propojuje studenty a pedagogy. Tvoříme prostředí pro sdílení zkušeností a radosti z učitelského povolání.',
+      'Spolek přátel pedagogické fakulty MUNI pořádá akce pro studenty, reprezentační ples fakulty a benefiční akce v Brně.',
   },
   notFound: {
     heading: '404',

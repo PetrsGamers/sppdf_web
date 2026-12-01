@@ -40,7 +40,7 @@ export const landingDefaults = {
   calendarSection: {
     heading: 'Kalendář událostí',
     description:
-      'Sledujte, co připravujeme na Pedagogické fakultě. Od neformálních setkání po odborné přednášky.',
+      'Párty, pub quizy, turnaje, ples i benefiční akce. Podívej se, co chystáme.',
     endCardTitle: 'Připravujeme pro vás další akce',
     endCardText: 'Těšíme se na vás příští semestr',
     ctaHeading: 'Zajímá vás kompletní program?',
@@ -56,7 +56,7 @@ export const landingDefaults = {
   },
   footer: {
     description:
-      'Spolek přátel pedagogické fakulty je nezávislá organizace propojující generace učitelů a studentů v srdci naší univerzity.',
+      'Spolek přátel pedagogické fakulty MUNI. Banda studentů, kteří se podílejí na rozvoji PedF MUNI a Brna.',
     socialLinks: [
       { icon: 'groups', label: 'Facebook', url: 'https://www.facebook.com/sppdfmuni' },
       { icon: 'photo_camera', label: 'Instagram', url: 'https://www.instagram.com/sppdf_muni/' },
@@ -86,6 +86,6 @@ export const landingDefaults = {
   seo: {
     title: 'SPPDF | Spolek přátel pedagogické fakulty',
     description:
-      'Jsme komunita, která propojuje studenty a pedagogy. Tvoříme prostředí pro sdílení zkušeností a radosti z učitelského povolání.',
+      'Spolek přátel pedagogické fakulty MUNI pořádá akce pro studenty, reprezentační ples fakulty a benefiční akce v Brně.',
   },
 } as const
