@@ -95,6 +95,7 @@ describe('sameTitle', () => {
     expect(sameTitle('Vše za 25 party!', 'vse za 25 party')).toBe(true)
     expect(sameTitle('Beerpong IV.', 'Pubkvíz')).toBe(false)
     expect(sameTitle('PdF', 'Ples PdF')).toBe(false)
+    expect(sameTitle(' benefiční Beeryoga', 'BENEFIČNÍ BEER YOGA')).toBe(true)
   })
 })
 
@@ -106,6 +107,13 @@ describe('sameEvent', () => {
     expect(sameEvent(fb, { date: '2030-12-02T18:00:00.000Z', title: 'Večírek', time: '19:00' })).toBe(false)
     expect(sameEvent(fb, { date: '2030-12-03T20:00:00.000Z', title: 'vše za 25 party' })).toBe(false)
   })
+
+  it('matches a short working name that shares a distinctive word, but not a generic one', () => {
+    const league = { date: '2030-10-07T17:30:00.000Z', title: 'SP-PDF BEERPONG LIGA // 2.KOLO 10.SEZÓNA', time: '19:30' }
+    expect(sameEvent(league, { date: '2030-10-07T00:00:00.000Z', title: 'beerpong II.' })).toBe(true)
+    const darts = { date: '2030-10-07T17:00:00.000Z', title: 'Turnaj v šipkách', time: '19:00' }
+    expect(sameEvent(darts, { date: '2030-10-07T15:00:00.000Z', title: 'Turnaj v piškvorkách', time: '17:00' })).toBe(false)
+  })
 })
 
 describe('importFacebookEventsHandler', () => {
@@ -116,6 +124,9 @@ describe('importFacebookEventsHandler', () => {
     twin: 'test-fb-twin',
     cancelled: 'test-fb-cancelled',
     moved: 'test-fb-moved',
+    recent: 'test-fb-recent',
+    old: 'test-fb-old',
+    lone: 'test-fb-lone',
   }
 
   let coverJpeg: Buffer
@@ -186,7 +197,7 @@ describe('importFacebookEventsHandler', () => {
       where: {
         or: [
           { facebookEventId: { in: Object.values(ids) } },
-          { googleCalendarEventId: { in: ['test-google-twin', 'test-google-moved'] } },
+          { googleCalendarEventId: { in: ['test-google-twin', 'test-google-moved', 'test-google-lone'] } },
         ],
       },
       context: { disableRevalidate: true },
@@ -230,6 +241,24 @@ describe('importFacebookEventsHandler', () => {
       where: { facebookEventId: { equals: ids.cancelled } },
     })
     expect(skipped.totalDocs).toBe(0)
+  })
+
+  it('imports events from the last two months but not older ones', async () => {
+    const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString()
+    vi.stubGlobal(
+      'fetch',
+      graphResponse([
+        { id: ids.recent, name: 'Test nedávná akce', start_time: daysAgo(30) },
+        { id: ids.old, name: 'Test stará akce', start_time: daysAgo(90) },
+      ]),
+    )
+    await run()
+
+    const imported = await payload.find({
+      collection: 'events',
+      where: { facebookEventId: { in: [ids.recent, ids.old] } },
+    })
+    expect(imported.docs.map((doc) => doc.facebookEventId)).toEqual([ids.recent])
   })
 
   it('unpublishes events that disappear from Facebook, including linked ones', async () => {
@@ -293,5 +322,32 @@ describe('importFacebookEventsHandler', () => {
     })
     expect(after.docs.map((doc) => doc.id)).toEqual([google.id])
     expect(after.docs[0].title).toBe('TEST PYŽAMOVÁ PÁRTY')
+  })
+
+  it('links the only all-day Google entry of the day even under an unrelated name', async () => {
+    const google = await payload.create({
+      collection: 'events',
+      data: {
+        title: 'test deskovkový večer',
+        slug: 'test-deskovkovy-vecer-google',
+        date: '2030-11-25T00:00:00.000Z',
+        googleCalendarEventId: 'test-google-lone',
+        _status: 'published',
+      },
+      draft: false,
+      context: { disableRevalidate: true },
+    })
+
+    vi.stubGlobal(
+      'fetch',
+      graphResponse([{ id: ids.lone, name: 'TEST ULTIMÁTNÍ GAMENIGHT', start_time: '2030-11-25T19:00:00+0100' }]),
+    )
+    await run()
+
+    const linked = await payload.find({
+      collection: 'events',
+      where: { facebookEventId: { equals: ids.lone } },
+    })
+    expect(linked.docs.map((doc) => doc.id)).toEqual([google.id])
   })
 })

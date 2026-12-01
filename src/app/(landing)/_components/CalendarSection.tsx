@@ -5,6 +5,8 @@ import Link from 'next/link'
 import type { Event, LandingPage } from '@/payload-types'
 import { landingDefaults } from '@/LandingPage/defaults'
 
+import { calendarEventHref } from '../_lib/calendarLink'
+
 type Props = {
   events: Event[]
   texts?: LandingPage['calendarSection']
@@ -144,11 +146,13 @@ export function CalendarSection({ events, texts, renderedAt }: Props) {
           const isActive = activeId === event.id
 
           return (
-            <div
+            <Link
               key={event.id}
+              href={calendarEventHref(event.id)}
               onMouseEnter={() => setActiveId(event.id)}
               onMouseLeave={() => setActiveId(items[page * pageSize]?.id ?? null)}
-              className={`bg-white rounded-[2rem] p-8 flex flex-col justify-between border transition-all duration-300 min-h-[320px] ${
+              onFocus={() => setActiveId(event.id)}
+              className={`bg-white rounded-[2rem] p-8 flex flex-col justify-between border transition-all duration-300 min-h-[320px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 isActive ? 'shadow-xl border-primary/20 scale-[1.02]' : 'shadow-sm border-stone-100'
               }`}
             >
@@ -196,7 +200,7 @@ export function CalendarSection({ events, texts, renderedAt }: Props) {
                   )}
                 </div>
               </div>
-            </div>
+            </Link>
           )
         })}
       </div>

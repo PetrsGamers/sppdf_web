@@ -1,10 +1,11 @@
 'use client'
 
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useRef } from 'react'
 import { Facebook } from 'lucide-react'
 import type { CalendarPage, Event } from '@/payload-types'
 import { calendarDefaults } from '@/CalendarPage/defaults'
 
+import { EVENT_PARAM } from '../../_lib/calendarLink'
 import { mediaSrcSet } from '../../_lib/mediaSrcSet'
 
 type Props = {
@@ -44,13 +45,30 @@ export function CalendarView({ events, texts, renderedAt }: Props) {
   const [year, setYear] = useState(now.getFullYear())
   const [month, setMonth] = useState(now.getMonth())
   const [selectedDay, setSelectedDay] = useState<number | null>(null)
+  const [linkedEventId, setLinkedEventId] = useState<string | null>(null)
+  const linkedDay = useRef<{ year: number; month: number; day: number } | null>(null)
 
   useEffect(() => {
     const clientNow = new Date()
     setNow(clientNow)
-    setYear(clientNow.getFullYear())
-    setMonth(clientNow.getMonth())
-  }, [])
+    const id = new URLSearchParams(window.location.search).get(EVENT_PARAM)
+    const linked = id ? events.find((event) => String(event.id) === id) : undefined
+    const shown = linked ? new Date(linked.date) : clientNow
+    if (linked) {
+      linkedDay.current = { year: shown.getFullYear(), month: shown.getMonth(), day: shown.getDate() }
+      setLinkedEventId(String(linked.id))
+    }
+    setYear(shown.getFullYear())
+    setMonth(shown.getMonth())
+  }, [events])
+
+  useEffect(() => {
+    if (linkedEventId) {
+      document
+        .getElementById(`akce-${linkedEventId}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+  }, [linkedEventId, selectedDay])
 
   const prevMonth = () => {
     if (month === 0) {
@@ -60,6 +78,7 @@ export function CalendarView({ events, texts, renderedAt }: Props) {
       setMonth(month - 1)
     }
     setSelectedDay(null)
+    setLinkedEventId(null)
   }
 
   const nextMonth = () => {
@@ -70,6 +89,7 @@ export function CalendarView({ events, texts, renderedAt }: Props) {
       setMonth(month + 1)
     }
     setSelectedDay(null)
+    setLinkedEventId(null)
   }
 
   const eventsByDay = useMemo(() => {
@@ -85,15 +105,23 @@ export function CalendarView({ events, texts, renderedAt }: Props) {
     return map
   }, [events, year, month])
 
-  // Auto-select first day with events when month changes
+  // Auto-select first day with events when month changes, or the day of the event the visitor
+  // came from (/calendar?akce=…) once its month is shown.
   useEffect(() => {
+    const linked = linkedDay.current
+    if (linked) {
+      if (linked.year !== year || linked.month !== month) return
+      linkedDay.current = null
+      setSelectedDay(linked.day)
+      return
+    }
     const firstEventDay = Object.keys(eventsByDay)
       .map(Number)
       .sort((a, b) => a - b)[0]
     if (firstEventDay) {
       setSelectedDay(firstEventDay)
     }
-  }, [eventsByDay])
+  }, [eventsByDay, year, month])
 
   const firstDayOfMonth = new Date(year, month, 1)
   const startDay = (firstDayOfMonth.getDay() + 6) % 7
@@ -176,7 +204,11 @@ export function CalendarView({ events, texts, renderedAt }: Props) {
                   return (
                     <button
                       key={i}
-                      onClick={() => day !== null && setSelectedDay(day === selectedDay ? null : day)}
+                      onClick={() => {
+                        if (day === null) return
+                        setSelectedDay(day === selectedDay ? null : day)
+                        setLinkedEventId(null)
+                      }}
                       disabled={day === null}
                       className={`relative aspect-square flex flex-col items-center justify-center transition-all
                         ${day === null ? 'cursor-default' : 'cursor-pointer'}
@@ -228,7 +260,12 @@ export function CalendarView({ events, texts, renderedAt }: Props) {
                   return (
                     <div
                       key={event.id}
-                      className="bg-white rounded-2xl shadow-sm border border-stone-100 overflow-hidden"
+                      id={`akce-${event.id}`}
+                      className={`bg-white rounded-2xl shadow-sm border overflow-hidden ${
+                        String(event.id) === linkedEventId
+                          ? 'border-primary ring-2 ring-primary/30'
+                          : 'border-stone-100'
+                      }`}
                     >
                       {image?.url && (
                         <img
