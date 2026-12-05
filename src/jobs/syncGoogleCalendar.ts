@@ -1,5 +1,5 @@
 import type { TaskHandler } from 'payload'
-import { google, type calendar_v3 } from 'googleapis'
+import { calendar, type calendar_v3 } from '@googleapis/calendar'
 
 import { findTwin, formatDuration, TIME_ZONE, toSlug } from './eventSources'
 
@@ -25,13 +25,13 @@ export function isInternal(
  * "remove events no longer in Google" step below only runs on a complete list.
  */
 async function fetchUpcomingEvents(apiKey: string): Promise<calendar_v3.Schema$Event[]> {
-  const calendar = google.calendar({ version: 'v3', auth: apiKey })
+  const client = calendar({ version: 'v3', auth: apiKey })
   const timeMin = new Date().toISOString()
   const items: calendar_v3.Schema$Event[] = []
   let pageToken: string | undefined
 
   do {
-    const response = await calendar.events.list({
+    const response = await client.events.list({
       calendarId: CALENDAR_ID,
       timeMin,
       singleEvents: true,

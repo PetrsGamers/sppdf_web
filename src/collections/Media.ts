@@ -28,7 +28,7 @@ export const Media: CollectionConfig = {
     listSearchableFields: ['filename', 'alt'],
     description:
       'Všechny nahrané fotky a soubory. Obrázek nahrajte sem, nebo rovnou u pole „Obrázek“ na konkrétní stránce. ' +
-      'Smazaný obrázek zmizí ze všech stránek, kde byl použitý.',
+      'Smazaný obrázek zmizí ze všech stránek, kde byl použitý. Soubor může mít nejvýše 4 MB.',
   },
   access: {
     create: authenticated,

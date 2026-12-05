@@ -6,12 +6,10 @@ import config from '@/payload.config'
 
 const googleItems = vi.hoisted(() => ({ items: [] as object[] }))
 
-vi.mock('googleapis', () => ({
-  google: {
-    calendar: () => ({
-      events: { list: async () => ({ data: { items: googleItems.items } }) },
-    }),
-  },
+vi.mock('@googleapis/calendar', () => ({
+  calendar: () => ({
+    events: { list: async () => ({ data: { items: googleItems.items } }) },
+  }),
 }))
 
 const { isInternal, syncGoogleCalendarHandler } = await import('@/jobs/syncGoogleCalendar')

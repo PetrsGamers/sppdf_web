@@ -1,3 +1,5 @@
+import { isServerless } from './utilities/isServerless'
+
 /**
  * Runs once when the Next.js server starts.
  *
@@ -11,8 +13,10 @@ export async function register() {
 
   // Render dates in the visitors' time zone (containers default to UTC), so server HTML and
   // hydration agree and events near midnight land on the right day. Override with TZ if needed.
-  process.env.TZ ||= 'Europe/Prague'
-  if (process.env.NEXT_PHASE === 'phase-production-build') return
+  // AWS Lambda (Netlify) presets TZ=:UTC, which counts as not set.
+  if (!process.env.TZ || process.env.TZ === ':UTC') process.env.TZ = 'Europe/Prague'
+  // Serverless runs jobs through netlify/functions/run-payload-jobs.ts, not a cron.
+  if (process.env.NEXT_PHASE === 'phase-production-build' || isServerless()) return
 
   const [{ getPayload }, { default: config }] = await Promise.all([
     import('payload'),

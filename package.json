@@ -25,14 +25,16 @@
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts"
   },
   "dependencies": {
+    "@googleapis/calendar": "^20.2.0",
+    "@netlify/blobs": "^11.1.12",
     "@payloadcms/db-postgres": "3.93.0",
     "@payloadcms/next": "3.93.0",
+    "@payloadcms/plugin-cloud-storage": "3.93.0",
     "@payloadcms/richtext-lexical": "3.93.0",
     "@payloadcms/translations": "3.93.0",
     "@payloadcms/ui": "3.93.0",
     "cross-env": "^7.0.3",
     "dotenv": "16.6.1",
-    "googleapis": "^171.4.0",
     "graphql": "^16.15.0",
     "lucide-react": "0.577.0",
     "next": "16.4.6",
@@ -43,6 +45,7 @@
     "sharp": "0.35.5"
   },
   "devDependencies": {
+    "@netlify/functions": "^6.1.2",
     "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/react": "16.3.3",
