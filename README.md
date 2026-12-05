@@ -4,9 +4,9 @@
 
 Website of SPPDF (Spolek přátel pedagogické fakulty), an association of students and teachers at the Faculty of Education, Masaryk University.
 
-- Live site: https://sppdfmuni.petrhybl.com
-- Admin panel: https://sppdfmuni.petrhybl.com/admin
-- Hosting: [Coolify](https://coolify.io)
+- Live site: https://sppdfmuni.com
+- Admin panel: https://sppdfmuni.com/admin
+- Hosting: [Netlify](https://www.netlify.com) (Free plan), database on a Coolify-managed Postgres. See [Deployment](#deployment-netlify).
 
 The project is a fork of the [Payload "website" template](https://github.com/payloadcms/payload/tree/main/templates/website). The public site is a custom set of Czech landing pages (`/`, `/aboutus`, `/calendar`) edited through Payload. Events are pulled automatically from the association's public Google Calendar and Facebook Page. The template's blog, pages, search, forms and redirects were removed in December 2026.
 
@@ -19,7 +19,7 @@ The project is a fork of the [Payload "website" template](https://github.com/pay
 | Database      | PostgreSQL via `@payloadcms/db-postgres`                                             |
 | Styling       | Tailwind CSS 4                                                                       |
 | Rich text     | Lexical (`@payloadcms/richtext-lexical`)                                             |
-| Calendar sync | Google Calendar API v3 (`googleapis`)                                                |
+| Calendar sync | Google Calendar API v3 (`@googleapis/calendar`)                                      |
 | Tests         | Vitest (integration), Playwright (e2e)                                               |
 
 ## Project structure
@@ -40,7 +40,7 @@ src/
 ├── collections/
 │   ├── Events/                 # events shown on / and /calendar
 │   ├── TeamMembers/            # people shown on /aboutus
-│   ├── Media.ts                # uploads, stored in public/media
+│   ├── Media.ts                # uploads: Netlify Blobs in production, public/media locally
 │   └── Users/                  # admin accounts
 ├── jobs/
 │   ├── syncGoogleCalendar.ts   # Google Calendar -> Events task
@@ -80,13 +80,14 @@ Schema push is disabled (`push: false`), so `npm run dev` does **not** create ta
 | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `DATABASE_URL`                                                                                                                    | yes                    | build + runtime     | Postgres connection string. The build needs it as well, because `next build` prerenders the landing pages from the database. **Never point a local checkout at production:** `npm run build` migrates it, and the dev server's jobs cron processes its queue.                                                                                                                                                                                                                             |
 | `PAYLOAD_SECRET`                                                                                                                  | yes                    | build + runtime     | Payload's secret for signing auth tokens. Use a long random string. Changing it logs everyone out.                                                                                                                                                                                                                                                       |
-| `NEXT_PUBLIC_SERVER_URL`                                                                                                          | yes (prod)             | **build** + runtime | Public base URL with no trailing slash, e.g. `https://sppdfmuni.petrhybl.com`. Used for CORS, absolute URLs (SEO/OG, media) and `robots.txt`/`sitemap.xml`, which `next-sitemap` generates in `postbuild`. `NEXT_PUBLIC_*` values are inlined at build time. Server code falls back to `http://localhost:3000` and the sitemap to `https://example.com`. |
+| `NEXT_PUBLIC_SERVER_URL`                                                                                                          | yes (prod)             | **build** + runtime | Public base URL with no trailing slash, e.g. `https://sppdfmuni.com`. Used for CORS, absolute URLs (SEO/OG, media) and `robots.txt`/`sitemap.xml`, which `next-sitemap` generates in `postbuild`. `NEXT_PUBLIC_*` values are inlined at build time. Server code falls back to `http://localhost:3000` and the sitemap to `https://example.com`. |
 | `FACEBOOK_PAGE_ID`, `FACEBOOK_PAGE_TOKEN` | optional | runtime | Facebook Page whose public Events are imported, and a never-expiring Page access token for it. Without them the [Facebook import](#facebook-events-import) skips quietly. |
 | `GOOGLE_API_KEY`                                                                                                                  | yes, for calendar sync | runtime             | Google API key with the Google Calendar API enabled. Without it every sync run throws. The rest of the site works without it.                                                                                                                                                                                                                            |
-| `CRON_SECRET`                                                                                                                     | optional               | runtime             | Lets external callers run the jobs endpoint with `Authorization: Bearer <CRON_SECRET>`. If unset, only logged-in admin users can call `/api/payload-jobs/run`. In-process scheduling does not need it.                                                                                                                                                   |
+| `CRON_SECRET`                                                                                                                     | yes (Netlify)          | runtime             | Lets external callers run the jobs endpoint with `Authorization: Bearer <CRON_SECRET>`. On Netlify the hourly scheduled function sends it, so jobs never run without it. If unset, only logged-in admin users can call `/api/payload-jobs/run`. Local dev doesn't need it. |
+| `MEDIA_STORAGE`                                                                                                                   | yes (Netlify)          | build + runtime     | `netlify-blobs` stores uploads in the Netlify Blobs store `media`. Unset (local dev, CI), uploads go to `public/media` on disk. |
 | `DEPLOYMENT_ID`                                                                                                                   | optional               | runtime             | Overrides the deployment identity used for the [once-per-deployment calendar sync](#once-per-deployment-sync). Change it to force a sync on the next boot.                                                                                                                                                                                               |
-| `SOURCE_COMMIT`, `COOLIFY_CONTAINER_NAME`, `HOSTNAME`                                                                             | set by platform        | runtime             | Fallback deployment identities, in that order after `DEPLOYMENT_ID`. Don't set these by hand.                                                                                                                                                                                                                                                            |
-| `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_GIT_COMMIT_SHA`, `RAILWAY_GIT_COMMIT_SHA`, `RENDER_GIT_COMMIT`, `HEROKU_RELEASE_VERSION` | n/a                    | —                   | Template and other-platform fallbacks read by the code. Not used on Coolify.                                                                                                                                                                                                                                                                             |
+| `SOURCE_COMMIT`, `COMMIT_REF`, `COOLIFY_CONTAINER_NAME`, `HOSTNAME`                                                               | set by platform        | runtime             | Fallback deployment identities after `DEPLOYMENT_ID`. Netlify sets `COMMIT_REF` in the build, and `next.config.js` inlines it for the functions. Don't set these by hand. |
+| `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_GIT_COMMIT_SHA`, `RAILWAY_GIT_COMMIT_SHA`, `RENDER_GIT_COMMIT`, `HEROKU_RELEASE_VERSION` | n/a                    | n/a                 | Template and other-platform fallbacks read by the code. Not used on Netlify.                                                                                                                                                                                                                                                                             |
 | `CI`                                                                                                                              | optional               | tests               | Playwright: retries, a single worker, and `forbidOnly`.                                                                                                                                                                                                                                                                                                  |
 
 ## Database & migrations
@@ -153,27 +154,27 @@ Notes:
 4. Upcoming synced events that no longer appear in Google (deleted or cancelled) are **unpublished**, not deleted. Past events are left as they are.
 5. **Google Calendar is the backup source.** Events that are also on Facebook (`facebookEventId` set) belong to the [Facebook import](#facebook-events-import): the sync neither updates nor unpublishes them. A new Google event that matches a Facebook-only event (same day, similar title or same start time) is linked to it instead of being added again. When the Facebook token stops working, Google Calendar keeps adding new events on its own.
 6. It stores the start time as `HH:MM` in `Europe/Prague`. A duration string is computed from the end time.
-7. It writes with revalidation disabled, because `revalidatePath()` throws outside a request (the job runs from the `autoRun` cron). `/` and `/calendar` instead use time-based revalidation (`export const revalidate = 300`), so synced events appear within about 5 minutes.
+7. It writes with revalidation disabled, because `revalidatePath()` throws outside a request (the job runs from the jobs runner, not a page request). `/` and `/calendar` instead use time-based revalidation (`export const revalidate = 300`), so synced events appear within about 5 minutes.
 
 ### Schedule
 
 These settings live in `jobs` in `src/payload.config.ts`:
 
 - `schedule: [{ cron: '0 * * * *', queue: 'default' }]` queues a sync every hour.
-- `autoRun: [{ cron: '*/5 * * * *', queue: 'default' }]`: the running Next.js server checks the `default` queue every 5 minutes, queues scheduled jobs and runs them. This needs a long-running Node process, which Coolify provides. No external cron is needed.
-- Payload only starts this cron when it is initialised with `cron: true`. `src/instrumentation.ts` does that when the server boots; otherwise it would only start on the first `/api` or `/admin` request, and a site that only gets public visitors would never sync.
-- `src/instrumentation.ts` also sets `TZ=Europe/Prague` unless `TZ` is already set, so server-rendered dates match visitors' browsers.
+- **On Netlify (production)** there is no long-running process, so `autoRun` is off (`isServerless()` in `src/utilities/isServerless.ts`). The scheduled function `netlify/functions/run-payload-jobs.ts` calls `GET /api/payload-jobs/run?queue=default` with `CRON_SECRET` every hour at :35 UTC. That endpoint queues due schedules and then runs the queue, so one call covers the Google sync (due at :00), the Facebook import (due at :30) and scheduled event publishing, which is therefore accurate to the hour. Run it on demand with **Run now** in Netlify → Logs → Functions.
+- **On a long-running server** (local dev, `npm start`), `autoRun: [{ cron: '*/5 * * * *', queue: 'default' }]` makes the server check the `default` queue every 5 minutes, queue scheduled jobs and run them. Payload only starts this cron when it is initialised with `cron: true`. `src/instrumentation.ts` does that when the server boots; otherwise it would only start on the first `/api` or `/admin` request, and a site that only gets public visitors would never sync.
+- `src/instrumentation.ts` also sets `TZ=Europe/Prague` unless `TZ` is already set (AWS Lambda's preset `:UTC` counts as unset), so server-rendered dates match visitors' browsers.
 - Failed runs retry 2× with exponential backoff (60 s). Completed jobs are deleted (`deleteJobOnComplete`).
 
 ### Once-per-deployment sync
 
-`onInit` in `src/payload.config.ts` runs one sync when the app boots with a deployment identity it has not seen before. The identity is the first non-empty value of `DEPLOYMENT_ID`, `SOURCE_COMMIT`, `VERCEL_GIT_COMMIT_SHA`, `RAILWAY_GIT_COMMIT_SHA`, `RENDER_GIT_COMMIT`, `HEROKU_RELEASE_VERSION`, `COOLIFY_CONTAINER_NAME` or `HOSTNAME`. `HOSTNAME` is ignored when it is `0.0.0.0` or `localhost`. The identity is stored in Payload's KV store under `jobs:syncGoogleCalendar:lastDeployment`, and a sync is queued on the `default` queue. The autoRun cron runs it within 5 minutes, with the task's normal retries, so startup isn't blocked. It is skipped during `next build` and in `scripts/migrate.ts`. If no identity is found, a warning is logged and the sync is skipped.
+`onInit` in `src/payload.config.ts` runs one sync when the app boots with a deployment identity it has not seen before. The identity is the first non-empty value of `DEPLOYMENT_ID`, `SOURCE_COMMIT`, `VERCEL_GIT_COMMIT_SHA`, `RAILWAY_GIT_COMMIT_SHA`, `RENDER_GIT_COMMIT`, `HEROKU_RELEASE_VERSION`, `COMMIT_REF`, `COOLIFY_CONTAINER_NAME` or `HOSTNAME`. `HOSTNAME` is ignored when it is `0.0.0.0` or `localhost`. The identity is stored in Payload's KV store under `jobs:syncGoogleCalendar:lastDeployment`, and a sync is queued on the `default` queue. The next jobs run picks it up (on Netlify the hourly scheduled function, locally the autoRun cron within 5 minutes), with the task's normal retries, so startup isn't blocked. It is skipped during `next build` and in `scripts/migrate.ts`. If no identity is found, a warning is logged and the sync is skipped.
 
-On Coolify, a new deployment usually means a new `SOURCE_COMMIT` (when Coolify exposes it) or a new container name, so each deploy syncs once. The `HOSTNAME` fallback (the container ID) changes whenever the container is recreated, which can trigger extra syncs.
+On Netlify each deploy has a new `COMMIT_REF`, so each deploy syncs once, even though every function cold start runs `onInit`.
 
 ### Triggering a sync manually
 
-- **On production:** set or change `DEPLOYMENT_ID` (e.g. `manual-2026-11-12`) in Coolify and restart. The boot sync runs once.
+- **On production:** set or change `DEPLOYMENT_ID` (e.g. `manual-2026-11-12`) in Netlify and trigger a redeploy (15 credits). The sync is queued once and runs with the next hourly jobs run, or right away with **Run now** on `run-payload-jobs`.
 - **From a shell with DB access** (locally, or with the production env loaded), create a throwaway script and run it with Payload's runner:
   ```ts
   // sync-calendar.ts (don't commit)
@@ -203,17 +204,18 @@ After a sync, the public pages still need to be re-rendered. See [Troubleshootin
 
 **Token.** A Page admin creates a Meta app (use case "Manage everything on your Page", left in Development mode, no App Review), generates a user token with `pages_show_list`, `pages_read_engagement` and `pages_read_user_content` in Graph API Explorer, exchanges it for a long-lived user token (`fb_exchange_token`) and reads the Page token from `/me/accounts` (for the SPPDF Page that list is empty: take the Page ID from the token's `granular_scopes` in the debugger and call `GET /{page-id}?fields=access_token`). That Page token does not expire, but it stops working if the admin changes their password, loses the Page role or removes the app. Meta also reports a data-access expiry 90 days after the token was generated (`data_access_expires_at` in the Access Token Debugger); whether it applies to Page events is not documented. The import then fails with `Facebook Graph API error 190` in the logs; generate a new token the same way.
 
-## Deployment (Coolify)
+## Deployment (Netlify)
 
-The app runs as a long-running Node server (`npm run build` → `npm start`, port 3000) next to a Postgres database.
+Production runs on Netlify's **Free plan** (team `sppdfmuni`) with the Next.js runtime: pages and the Payload API run as serverless functions in US East, and the database is the Postgres on Coolify, reached over its public port with SSL.
 
-- **Build pack.** Coolify's Nixpacks (Node) build pack, which uses `package-lock.json`, `npm run build` and `npm start`. There is no Dockerfile. Nixpacks reads the Node version from `engines`; you can also pin it with `NIXPACKS_NODE_VERSION=22`.
+- **Releases.** Netlify builds only the **`production`** branch; merges to `main` don't deploy. To release, fast-forward it: `git push origin main:production`. `scripts/netlify-ignore.sh` (the `ignore` command in `netlify.toml`) also skips deploy previews and branch deploys, which would otherwise run the migrations against production, and releases that only change docs or tests.
+- **Credit budget.** The Free plan has 300 credits a month, a hard cap: when they run out, the site shows "Site not available" until the next month, and extra credits can't be bought on Free. Each production deploy costs 15 credits (failed deploys are free). The site itself uses roughly 40-100 a month (hourly jobs, traffic), so plan on at most about 10 releases a month and check usage under Netlify → Billing. The Personal plan ($9/month, 1,000 credits) is the way out if that gets tight.
+- **Build.** `netlify.toml`: `npm run build`, publish `.next`, Node 22. `npm run build` runs pending migrations first (`prebuild`) and generates the sitemap and robots.txt from `NEXT_PUBLIC_SERVER_URL` afterwards (`postbuild`), so the build needs the database. Keep migrations additive: the old deploy keeps serving while the new one builds.
+- **Variables.** Set in Netlify → Project configuration → Environment variables (the Free plan applies every variable to all scopes and contexts): `DATABASE_URL` (with `sslmode=no-verify`), `PAYLOAD_SECRET`, `NEXT_PUBLIC_SERVER_URL`, `MEDIA_STORAGE=netlify-blobs`, `CRON_SECRET`, `GOOGLE_API_KEY`, `FACEBOOK_PAGE_ID`, `FACEBOOK_PAGE_TOKEN`. A changed value only takes effect after a redeploy.
+- **Uploads.** `src/storage/netlifyBlobs.ts` is a storage adapter for `@payloadcms/plugin-cloud-storage`: files live in the site-wide Blobs store `media`, keyed by filename, and are still served by Payload at `/api/media/file/<filename>`. Netlify's CDN caches them for a day. Netlify limits request bodies to about 4.5 MB, so larger files can't be uploaded.
+- **Jobs.** See [Schedule](#schedule).
 - **Security headers.** `next.config.js` sets HSTS, `X-Content-Type-Options`, `Referrer-Policy` and `X-Frame-Options: SAMEORIGIN` (not `DENY`, because the admin's live preview frames the site), and turns off `x-powered-by`.
-- **Build-time variables.** `DATABASE_URL`, `PAYLOAD_SECRET` and `NEXT_PUBLIC_SERVER_URL` must be available to the **build** (mark them "Build Variable" in Coolify). The build prerenders `/`, `/aboutus` and `/calendar` from the database, and the `postbuild` step generates the sitemap and robots.txt from `NEXT_PUBLIC_SERVER_URL`. The database must therefore be reachable from the build.
-- **Runtime variables.** All of the above, plus `GOOGLE_API_KEY`, and optionally `CRON_SECRET` and `DEPLOYMENT_ID`.
-- **Migrations.** `npm run build` runs pending migrations first (`prebuild`), so the build needs `DATABASE_URL` and network access to the database. Changes are applied before the new container serves traffic; keep migrations additive so the old container keeps working during the switch.
-- **Persistent storage for uploads.** `Media` stores files on the local filesystem in `public/media` (`/app/public/media` under Nixpacks). Mount a **persistent volume** there. Otherwise every redeploy loses all uploaded images, while the DB rows still point to them.
-- **Calendar sync on deploy.** See [Once-per-deployment sync](#once-per-deployment-sync). Leave `DEPLOYMENT_ID` unset normally and use it only to force a sync. `onInit` also runs during `next build`, so a sync can be triggered at build time if a deployment identity variable is present there.
+- **Logs.** Netlify → Logs → Functions (`___netlify-server-handler` for the site and API, `run-payload-jobs` for the hourly runner), or `netlify logs`.
 
 ## Scripts
 
@@ -253,7 +255,7 @@ Run with `npm run <script>`.
 - The homepage carousel shows the 3 most recent past events and the next 9 upcoming ones. `/calendar` shows the last 12 months and everything upcoming.
 - Saving Hlavní stránka or Nastavení webu refreshes every page (menu and footer are shared); Stránka O nás and Členové týmu refresh `/aboutus`; Stránka Kalendář refreshes `/calendar`.
 
-To check that the sync itself works, look for `Google Calendar sync complete: X created, Y updated, Z unpublished, N failed` in the Coolify logs, or for `Error running task` and `GOOGLE_API_KEY environment variable is not set`. Then check that the events exist in Admin → Events.
+To check that the sync itself works, look for `Google Calendar sync complete: X created, Y updated, Z unpublished, N failed` in the Netlify function logs (`___netlify-server-handler`), or for `Error running task` and `GOOGLE_API_KEY environment variable is not set`. Then check that the events exist in Admin → Events.
 
 **`relation "..." does not exist`.**
 The database has no schema. See [Database & migrations](#database--migrations). `push` is disabled, including in dev.
@@ -267,8 +269,8 @@ Look for `Google Calendar sync: failed to save event` in the logs. Each failing 
 **"Skipping deploy calendar sync: no deployment identity env var found".**
 Set `DEPLOYMENT_ID`. The hourly schedule still runs regardless.
 
-**Images missing after a redeploy.**
-`public/media` is not on a persistent volume. See [Deployment](#deployment-coolify).
+**Images missing (404 from `/api/media/file/...`).**
+`MEDIA_STORAGE` is not `netlify-blobs` in Netlify's variables, or the file is not in the Blobs store `media` (Netlify → Blobs). See [Deployment](#deployment-netlify).
 
-**Build fails on Coolify while collecting page data.**
+**Netlify build fails while collecting page data.**
 `DATABASE_URL` or `PAYLOAD_SECRET` is not available at build time, the DB is not reachable from the build, or the schema is behind the code (run migrations first).
