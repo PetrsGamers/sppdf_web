@@ -10,6 +10,7 @@ import { fileURLToPath } from 'url'
 
 import { anyone } from '../access/anyone'
 import { authenticated } from '../access/authenticated'
+import { limitMediaUploads } from '../hooks/limitMediaUploads'
 import { revalidateMedia, revalidateMediaDelete } from '../hooks/revalidateMedia'
 
 const filename = fileURLToPath(import.meta.url)
@@ -61,6 +62,7 @@ export const Media: CollectionConfig = {
     },
   ],
   hooks: {
+    beforeChange: [limitMediaUploads],
     afterChange: [revalidateMedia],
     afterDelete: [revalidateMediaDelete],
   },
