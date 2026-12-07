@@ -4,9 +4,9 @@
 
 Website of SPPDF (Spolek přátel pedagogické fakulty), an association of students and teachers at the Faculty of Education, Masaryk University.
 
-- Live site: https://sppdfmuni.com
-- Admin panel: https://sppdfmuni.com/admin
-- Hosting: [Netlify](https://www.netlify.com) (Free plan), database on a Coolify-managed Postgres. See [Deployment](#deployment-netlify).
+- Live site: https://sppdfmuni.cz
+- Admin panel: https://sppdfmuni.cz/admin
+- Hosting: [Vercel](https://vercel.com) (Hobby plan), uploads in Cloudflare R2, database on a Coolify-managed Postgres. See [Deployment](#deployment-vercel).
 
 The project is a fork of the [Payload "website" template](https://github.com/payloadcms/payload/tree/main/templates/website). The public site is a custom set of Czech landing pages (`/`, `/aboutus`, `/calendar`) edited through Payload. Events are pulled automatically from the association's public Google Calendar and Facebook Page. The template's blog, pages, search, forms and redirects were removed in December 2026.
 
@@ -40,7 +40,7 @@ src/
 ├── collections/
 │   ├── Events/                 # events shown on / and /calendar
 │   ├── TeamMembers/            # people shown on /aboutus
-│   ├── Media.ts                # uploads: Netlify Blobs in production, public/media locally
+│   ├── Media.ts                # uploads: Cloudflare R2 in production, public/media locally
 │   └── Users/                  # admin accounts
 ├── jobs/
 │   ├── syncGoogleCalendar.ts   # Google Calendar -> Events task
@@ -80,14 +80,15 @@ Schema push is disabled (`push: false`), so `npm run dev` does **not** create ta
 | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `DATABASE_URL`                                                                                                                    | yes                    | build + runtime     | Postgres connection string. The build needs it as well, because `next build` prerenders the landing pages from the database. **Never point a local checkout at production:** `npm run build` migrates it, and the dev server's jobs cron processes its queue.                                                                                                                                                                                                                             |
 | `PAYLOAD_SECRET`                                                                                                                  | yes                    | build + runtime     | Payload's secret for signing auth tokens. Use a long random string. Changing it logs everyone out.                                                                                                                                                                                                                                                       |
-| `NEXT_PUBLIC_SERVER_URL`                                                                                                          | yes (prod)             | **build** + runtime | Public base URL with no trailing slash, e.g. `https://sppdfmuni.com`. Used for CORS, absolute URLs (SEO/OG, media) and `robots.txt`/`sitemap.xml`, which `next-sitemap` generates in `postbuild`. `NEXT_PUBLIC_*` values are inlined at build time. Server code falls back to `http://localhost:3000` and the sitemap to `https://example.com`. |
+| `NEXT_PUBLIC_SERVER_URL`                                                                                                          | yes (prod)             | **build** + runtime | Public base URL with no trailing slash, e.g. `https://sppdfmuni.cz`. Used for CORS, absolute URLs (SEO/OG, media) and `robots.txt`/`sitemap.xml`, which `next-sitemap` generates in `postbuild`. `NEXT_PUBLIC_*` values are inlined at build time. Server code falls back to `http://localhost:3000` and the sitemap to `https://example.com`. |
 | `FACEBOOK_PAGE_ID`, `FACEBOOK_PAGE_TOKEN` | optional | runtime | Facebook Page whose public Events are imported, and a never-expiring Page access token for it. Without them the [Facebook import](#facebook-events-import) skips quietly. |
 | `GOOGLE_API_KEY`                                                                                                                  | yes, for calendar sync | runtime             | Google API key with the Google Calendar API enabled. Without it every sync run throws. The rest of the site works without it.                                                                                                                                                                                                                            |
-| `CRON_SECRET`                                                                                                                     | yes (Netlify)          | runtime             | Lets external callers run the jobs endpoint with `Authorization: Bearer <CRON_SECRET>`. On Netlify the hourly scheduled function sends it, so jobs never run without it. If unset, only logged-in admin users can call `/api/payload-jobs/run`. Local dev doesn't need it. |
-| `MEDIA_STORAGE`                                                                                                                   | yes (Netlify)          | build + runtime     | `netlify-blobs` stores uploads in the Netlify Blobs store `media`. Unset (local dev, CI), uploads go to `public/media` on disk. |
+| `CRON_SECRET` | yes (Vercel) | runtime | Lets external callers run the jobs endpoint with `Authorization: Bearer <CRON_SECRET>`. On Vercel the hourly cron-job.org call and the daily Vercel cron send it, so jobs never run without it. If unset, only logged-in admin users can call `/api/payload-jobs/run`. Local dev doesn't need it. |
+| `MEDIA_STORAGE` | yes (Vercel) | build + runtime | `r2` stores uploads in the Cloudflare R2 bucket below. Unset (local dev, CI), uploads go to `public/media` on disk. |
+| `R2_ENDPOINT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | with `MEDIA_STORAGE=r2` | build + runtime | R2's S3 endpoint (`https://<account id>.r2.cloudflarestorage.com`), the bucket name, and an R2 API token's key pair with Object Read & Write on that bucket only. |
 | `DEPLOYMENT_ID`                                                                                                                   | optional               | runtime             | Overrides the deployment identity used for the [once-per-deployment calendar sync](#once-per-deployment-sync). Change it to force a sync on the next boot.                                                                                                                                                                                               |
-| `SOURCE_COMMIT`, `COMMIT_REF`, `COOLIFY_CONTAINER_NAME`, `HOSTNAME`                                                               | set by platform        | runtime             | Fallback deployment identities after `DEPLOYMENT_ID`. Netlify sets `COMMIT_REF` in the build, and `next.config.js` inlines it for the functions. Don't set these by hand. |
-| `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_GIT_COMMIT_SHA`, `RAILWAY_GIT_COMMIT_SHA`, `RENDER_GIT_COMMIT`, `HEROKU_RELEASE_VERSION` | n/a                    | n/a                 | Template and other-platform fallbacks read by the code. Not used on Netlify.                                                                                                                                                                                                                                                                             |
+| `SOURCE_COMMIT`, `VERCEL_GIT_COMMIT_SHA`, `COOLIFY_CONTAINER_NAME`, `HOSTNAME` | set by platform | runtime | Fallback deployment identities after `DEPLOYMENT_ID`. Vercel sets `VERCEL_GIT_COMMIT_SHA`. Don't set these by hand. |
+| `VERCEL`, `VERCEL_PROJECT_PRODUCTION_URL`, `RAILWAY_GIT_COMMIT_SHA`, `RENDER_GIT_COMMIT`, `HEROKU_RELEASE_VERSION` | set by platform | runtime | `VERCEL` turns off the in-process jobs cron (`isServerless()`). `VERCEL_PROJECT_PRODUCTION_URL` is the fallback when `NEXT_PUBLIC_SERVER_URL` is unset. The rest are other platforms' deployment identities. |
 | `CI`                                                                                                                              | optional               | tests               | Playwright: retries, a single worker, and `forbidOnly`.                                                                                                                                                                                                                                                                                                  |
 
 ## Database & migrations
@@ -161,20 +162,21 @@ Notes:
 These settings live in `jobs` in `src/payload.config.ts`:
 
 - `schedule: [{ cron: '0 * * * *', queue: 'default' }]` queues a sync every hour.
-- **On Netlify (production)** there is no long-running process, so `autoRun` is off (`isServerless()` in `src/utilities/isServerless.ts`). The scheduled function `netlify/functions/run-payload-jobs.ts` calls `GET /api/payload-jobs/run?queue=default` with `CRON_SECRET` every hour at :35 UTC. That endpoint queues due schedules and then runs the queue, so one call covers the Google sync (due at :00), the Facebook import (due at :30) and scheduled event publishing, which is therefore accurate to the hour. Run it on demand with **Run now** in Netlify → Logs → Functions.
+- **On Vercel (production)** there is no long-running process, so `autoRun` is off (`isServerless()` in `src/utilities/isServerless.ts` checks `VERCEL`). A job on [cron-job.org](https://cron-job.org) (the association's account) calls `GET /api/payload-jobs/run?queue=default` with `Authorization: Bearer <CRON_SECRET>` every hour at :35. That endpoint queues due schedules and then runs the queue, so one call covers the Google sync (due at :00), the Facebook import (due at :30) and scheduled event publishing, which is therefore accurate to the hour. Run it on demand with **Test run** in cron-job.org.
+- Vercel's own cron (`crons` in `vercel.json`) makes the same call once a day, the most the Hobby plan allows, so the sync keeps going daily if cron-job.org stops.
 - **On a long-running server** (local dev, `npm start`), `autoRun: [{ cron: '*/5 * * * *', queue: 'default' }]` makes the server check the `default` queue every 5 minutes, queue scheduled jobs and run them. Payload only starts this cron when it is initialised with `cron: true`. `src/instrumentation.ts` does that when the server boots; otherwise it would only start on the first `/api` or `/admin` request, and a site that only gets public visitors would never sync.
-- `src/instrumentation.ts` also sets `TZ=Europe/Prague` unless `TZ` is already set (AWS Lambda's preset `:UTC` counts as unset), so server-rendered dates match visitors' browsers.
+- `src/instrumentation.ts` also sets `TZ=Europe/Prague` unless `TZ` is already set to another zone (Vercel reserves `TZ` and runs functions in UTC, which counts as unset), so server-rendered dates match visitors' browsers.
 - Failed runs retry 2× with exponential backoff (60 s). Completed jobs are deleted (`deleteJobOnComplete`).
 
 ### Once-per-deployment sync
 
-`onInit` in `src/payload.config.ts` runs one sync when the app boots with a deployment identity it has not seen before. The identity is the first non-empty value of `DEPLOYMENT_ID`, `SOURCE_COMMIT`, `VERCEL_GIT_COMMIT_SHA`, `RAILWAY_GIT_COMMIT_SHA`, `RENDER_GIT_COMMIT`, `HEROKU_RELEASE_VERSION`, `COMMIT_REF`, `COOLIFY_CONTAINER_NAME` or `HOSTNAME`. `HOSTNAME` is ignored when it is `0.0.0.0` or `localhost`. The identity is stored in Payload's KV store under `jobs:syncGoogleCalendar:lastDeployment`, and a sync is queued on the `default` queue. The next jobs run picks it up (on Netlify the hourly scheduled function, locally the autoRun cron within 5 minutes), with the task's normal retries, so startup isn't blocked. It is skipped during `next build` and in `scripts/migrate.ts`. If no identity is found, a warning is logged and the sync is skipped.
+`onInit` in `src/payload.config.ts` runs one sync when the app boots with a deployment identity it has not seen before. The identity is the first non-empty value of `DEPLOYMENT_ID`, `SOURCE_COMMIT`, `VERCEL_GIT_COMMIT_SHA`, `RAILWAY_GIT_COMMIT_SHA`, `RENDER_GIT_COMMIT`, `HEROKU_RELEASE_VERSION`, `COOLIFY_CONTAINER_NAME` or `HOSTNAME`. `HOSTNAME` is ignored when it is `0.0.0.0` or `localhost`. The identity is stored in Payload's KV store under `jobs:syncGoogleCalendar:lastDeployment`, and a sync is queued on the `default` queue. The next jobs run picks it up (on Vercel the hourly cron-job.org call, locally the autoRun cron within 5 minutes), with the task's normal retries, so startup isn't blocked. It is skipped during `next build` and in `scripts/migrate.ts`. If no identity is found, a warning is logged and the sync is skipped.
 
-On Netlify each deploy has a new `COMMIT_REF`, so each deploy syncs once, even though every function cold start runs `onInit`.
+On Vercel each release has a new `VERCEL_GIT_COMMIT_SHA`, so each release syncs once, even though every function cold start runs `onInit`.
 
 ### Triggering a sync manually
 
-- **On production:** set or change `DEPLOYMENT_ID` (e.g. `manual-2026-11-12`) in Netlify and trigger a redeploy (15 credits). The sync is queued once and runs with the next hourly jobs run, or right away with **Run now** on `run-payload-jobs`.
+- **On production:** set or change `DEPLOYMENT_ID` (e.g. `manual-2026-11-12`) in Vercel and redeploy. The sync is queued once and runs with the next hourly jobs run, or right away with **Test run** in cron-job.org.
 - **From a shell with DB access** (locally, or with the production env loaded), create a throwaway script and run it with Payload's runner:
   ```ts
   // sync-calendar.ts (don't commit)
@@ -204,18 +206,18 @@ After a sync, the public pages still need to be re-rendered. See [Troubleshootin
 
 **Token.** A Page admin creates a Meta app (use case "Manage everything on your Page", left in Development mode, no App Review), generates a user token with `pages_show_list`, `pages_read_engagement` and `pages_read_user_content` in Graph API Explorer, exchanges it for a long-lived user token (`fb_exchange_token`) and reads the Page token from `/me/accounts` (for the SPPDF Page that list is empty: take the Page ID from the token's `granular_scopes` in the debugger and call `GET /{page-id}?fields=access_token`). That Page token does not expire, but it stops working if the admin changes their password, loses the Page role or removes the app. Meta also reports a data-access expiry 90 days after the token was generated (`data_access_expires_at` in the Access Token Debugger); whether it applies to Page events is not documented. The import then fails with `Facebook Graph API error 190` in the logs; generate a new token the same way.
 
-## Deployment (Netlify)
+## Deployment (Vercel)
 
-Production runs on Netlify's **Free plan** (team `sppdfmuni`) with the Next.js runtime: pages and the Payload API run as serverless functions in US East, and the database is the Postgres on Coolify, reached over its public port with SSL.
+Production runs on Vercel's **Hobby plan**, which is free for non-commercial use. Pages and the Payload API run as Vercel Functions in Frankfurt (`regions` in `vercel.json`), uploads live in Cloudflare R2, and the database is the Postgres on Coolify, reached over its public port with SSL.
 
-- **Releases.** Netlify builds only the **`production`** branch; merges to `main` don't deploy. To release, fast-forward it: `git push origin main:production`. `scripts/netlify-ignore.sh` (the `ignore` command in `netlify.toml`) also skips deploy previews and branch deploys, which would otherwise run the migrations against production, and releases that only change docs or tests.
-- **Credit budget.** The Free plan has 300 credits a month, a hard cap: when they run out, the site shows "Site not available" until the next month, and extra credits can't be bought on Free. Each production deploy costs 15 credits (failed deploys are free). The site itself uses roughly 40-100 a month (hourly jobs, traffic), so plan on at most about 10 releases a month and check usage under Netlify → Billing. The Personal plan ($9/month, 1,000 credits) is the way out if that gets tight.
-- **Build.** `netlify.toml`: `npm run build`, publish `.next`, Node 22. `npm run build` runs pending migrations first (`prebuild`) and generates the sitemap and robots.txt from `NEXT_PUBLIC_SERVER_URL` afterwards (`postbuild`), so the build needs the database. Keep migrations additive: the old deploy keeps serving while the new one builds.
-- **Variables.** Set in Netlify → Project configuration → Environment variables (the Free plan applies every variable to all scopes and contexts): `DATABASE_URL` (with `sslmode=no-verify`), `PAYLOAD_SECRET`, `NEXT_PUBLIC_SERVER_URL`, `MEDIA_STORAGE=netlify-blobs`, `CRON_SECRET`, `GOOGLE_API_KEY`, `FACEBOOK_PAGE_ID`, `FACEBOOK_PAGE_TOKEN`. A changed value only takes effect after a redeploy.
-- **Uploads.** `src/storage/netlifyBlobs.ts` is a storage adapter for `@payloadcms/plugin-cloud-storage`: files live in the site-wide Blobs store `media`, keyed by filename, and are still served by Payload at `/api/media/file/<filename>`. Netlify's CDN caches them for a day. Netlify limits request bodies to about 4.5 MB, so larger files can't be uploaded.
+- **Releases.** Vercel builds only the **`production`** branch (`git.deploymentEnabled` in `vercel.json`). Merges to `main` don't deploy, and there are no preview deployments, which would otherwise run the migrations against production. To release, fast-forward it: `git push origin main:production`. Deploys are free.
+- **Limits.** Hobby includes 1M function invocations, 4 hours of active CPU and 100 GB of transfer a month, far above the site's traffic. When a limit runs out, Vercel pauses the project instead of billing. Functions time out after 300 s, and request bodies are capped at 4.5 MB, so larger files can't be uploaded.
+- **Build.** Vercel runs `npm run build`, which runs pending migrations first (`prebuild`) and generates the sitemap and robots.txt from `NEXT_PUBLIC_SERVER_URL` afterwards (`postbuild`), so the build needs the database. Keep migrations additive: the old deployment keeps serving while the new one builds.
+- **Variables.** Vercel → Settings → Environment Variables, Production environment: `DATABASE_URL` (with `sslmode=no-verify`, because Coolify's certificate is self-signed), `PAYLOAD_SECRET`, `NEXT_PUBLIC_SERVER_URL`, `CRON_SECRET`, `MEDIA_STORAGE=r2`, the `R2_*` variables, `GOOGLE_API_KEY`, `FACEBOOK_PAGE_ID`, `FACEBOOK_PAGE_TOKEN`. A changed value only takes effect after a redeploy.
+- **Uploads.** `@payloadcms/storage-s3` stores them in a private R2 bucket (Standard storage), and Payload still serves them at `/api/media/file/<filename>`. The `s-maxage` set in `src/collections/Media.ts` lets Vercel's CDN keep each file for a day, so repeat requests reach neither the function nor R2. R2's free tier (10 GB, 1M writes and 10M reads a month) is far above the site's use, but R2 has no spending cap, so `src/hooks/limitMediaUploads.ts` refuses uploads past 5 GB stored or 20,000 file writes a month (counted in Payload's KV store). Reads need no limit: Vercel Hobby pauses the site long before R2's free reads run out. A budget alert in Cloudflare → Billing also sends an email at the first cent.
 - **Jobs.** See [Schedule](#schedule).
 - **Security headers.** `next.config.js` sets HSTS, `X-Content-Type-Options`, `Referrer-Policy` and `X-Frame-Options: SAMEORIGIN` (not `DENY`, because the admin's live preview frames the site), and turns off `x-powered-by`.
-- **Logs.** Netlify → Logs → Functions (`___netlify-server-handler` for the site and API, `run-payload-jobs` for the hourly runner), or `netlify logs`.
+- **Logs.** Vercel → Logs. Filter by the path `/api/payload-jobs/run` to see the jobs runs.
 
 ## Scripts
 
@@ -255,7 +257,7 @@ Run with `npm run <script>`.
 - The homepage carousel shows the 3 most recent past events and the next 9 upcoming ones. `/calendar` shows the last 12 months and everything upcoming.
 - Saving Hlavní stránka or Nastavení webu refreshes every page (menu and footer are shared); Stránka O nás and Členové týmu refresh `/aboutus`; Stránka Kalendář refreshes `/calendar`.
 
-To check that the sync itself works, look for `Google Calendar sync complete: X created, Y updated, Z unpublished, N failed` in the Netlify function logs (`___netlify-server-handler`), or for `Error running task` and `GOOGLE_API_KEY environment variable is not set`. Then check that the events exist in Admin → Events.
+To check that the sync itself works, look for `Google Calendar sync complete: X created, Y updated, Z unpublished, N failed` in the Vercel logs, or for `Error running task` and `GOOGLE_API_KEY environment variable is not set`. Then check that the events exist in Admin → Events.
 
 **`relation "..." does not exist`.**
 The database has no schema. See [Database & migrations](#database--migrations). `push` is disabled, including in dev.
@@ -270,7 +272,7 @@ Look for `Google Calendar sync: failed to save event` in the logs. Each failing 
 Set `DEPLOYMENT_ID`. The hourly schedule still runs regardless.
 
 **Images missing (404 from `/api/media/file/...`).**
-`MEDIA_STORAGE` is not `netlify-blobs` in Netlify's variables, or the file is not in the Blobs store `media` (Netlify → Blobs). See [Deployment](#deployment-netlify).
+`MEDIA_STORAGE` is not `r2` in Vercel's variables, an `R2_*` variable is wrong (the Vercel logs show the S3 error), or the file is not in the bucket (Cloudflare → R2). See [Deployment](#deployment-vercel).
 
-**Netlify build fails while collecting page data.**
+**Vercel build fails while collecting page data.**
 `DATABASE_URL` or `PAYLOAD_SECRET` is not available at build time, the DB is not reachable from the build, or the schema is behind the code (run migrations first).

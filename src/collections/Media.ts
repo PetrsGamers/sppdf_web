@@ -10,6 +10,7 @@ import { fileURLToPath } from 'url'
 
 import { anyone } from '../access/anyone'
 import { authenticated } from '../access/authenticated'
+import { limitMediaUploads } from '../hooks/limitMediaUploads'
 import { revalidateMedia, revalidateMediaDelete } from '../hooks/revalidateMedia'
 
 const filename = fileURLToPath(import.meta.url)
@@ -61,6 +62,7 @@ export const Media: CollectionConfig = {
     },
   ],
   hooks: {
+    beforeChange: [limitMediaUploads],
     afterChange: [revalidateMedia],
     afterDelete: [revalidateMediaDelete],
   },
@@ -71,8 +73,12 @@ export const Media: CollectionConfig = {
     focalPoint: true,
     // Without this the files had no Cache-Control and every visit downloaded the photos again.
     // A week, not "immutable": replacing the file of an existing upload can keep its filename.
+    // s-maxage lets Vercel's CDN keep a file for a day, so repeat requests skip the function and R2.
     modifyResponseHeaders: ({ headers }) => {
-      headers.set('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400')
+      headers.set(
+        'Cache-Control',
+        'public, max-age=604800, s-maxage=86400, stale-while-revalidate=86400',
+      )
       return headers
     },
     imageSizes: [

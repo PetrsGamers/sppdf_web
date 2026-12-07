@@ -1,5 +1,5 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
-import { cloudStoragePlugin } from '@payloadcms/plugin-cloud-storage'
+import { s3Storage } from '@payloadcms/storage-s3'
 import { cs } from '@payloadcms/translations/languages/cs'
 import { en } from '@payloadcms/translations/languages/en'
 import path from 'path'
@@ -18,7 +18,6 @@ import { Users } from './collections/Users'
 import { importFacebookEventsHandler } from './jobs/importFacebookEvents'
 import { syncGoogleCalendarHandler } from './jobs/syncGoogleCalendar'
 import { LandingPage } from './LandingPage/config'
-import { netlifyBlobsAdapter } from './storage/netlifyBlobs'
 import { getServerSideURL } from './utilities/getURL'
 import { isServerless } from './utilities/isServerless'
 
@@ -33,8 +32,6 @@ const getDeploymentIdentity = (): { source: string; value: string } | null => {
     { source: 'RAILWAY_GIT_COMMIT_SHA', value: process.env.RAILWAY_GIT_COMMIT_SHA },
     { source: 'RENDER_GIT_COMMIT', value: process.env.RENDER_GIT_COMMIT },
     { source: 'HEROKU_RELEASE_VERSION', value: process.env.HEROKU_RELEASE_VERSION },
-    // Netlify's build commit, inlined by next.config.js so the functions see it at runtime.
-    { source: 'COMMIT_REF', value: process.env.COMMIT_REF },
     // Coolify fallback: can change across deploys even if commit hash is missing.
     { source: 'COOLIFY_CONTAINER_NAME', value: process.env.COOLIFY_CONTAINER_NAME },
     { source: 'HOSTNAME', value: process.env.HOSTNAME },
@@ -93,11 +90,23 @@ export default buildConfig({
   secret: process.env.PAYLOAD_SECRET,
   sharp,
   plugins: [
-    cloudStoragePlugin({
-      enabled: process.env.MEDIA_STORAGE === 'netlify-blobs',
-      // Keeps the plugin's columns in the schema everywhere, so local dev and Netlify share migrations.
+    // Cloudflare R2 through its S3 API. Files are still served through /api/media/file/<name>,
+    // so the bucket stays private.
+    s3Storage({
+      enabled: process.env.MEDIA_STORAGE === 'r2',
+      // Keeps the plugin's columns in the schema everywhere, so local dev and Vercel share migrations.
       alwaysInsertFields: true,
-      collections: { media: { adapter: netlifyBlobsAdapter } },
+      collections: { media: true },
+      bucket: process.env.R2_BUCKET || '',
+      config: {
+        endpoint: process.env.R2_ENDPOINT,
+        region: 'auto',
+        forcePathStyle: true,
+        credentials: {
+          accessKeyId: process.env.R2_ACCESS_KEY_ID || '',
+          secretAccessKey: process.env.R2_SECRET_ACCESS_KEY || '',
+        },
+      },
     }),
   ],
   typescript: {
@@ -112,9 +121,7 @@ export default buildConfig({
         const secret = process.env.CRON_SECRET
         if (!secret) return false
 
-        // If there is no logged in user, then check
-        // for the Vercel Cron secret to be present as an
-        // Authorization header:
+        // cron-job.org and Vercel Cron both send it as a bearer token.
         const authHeader = req.headers.get('authorization')
         return authHeader === `Bearer ${secret}`
       },
@@ -133,7 +140,7 @@ export default buildConfig({
           attempts: 2,
           backoff: { type: 'exponential', delay: 60000 },
         },
-        // Hourly; the autoRun below, or netlify/functions/run-payload-jobs.ts, runs the queued job.
+        // Hourly; the autoRun below, or on Vercel the hourly cron-job.org call, runs the queued job.
         schedule: [{ cron: '0 * * * *', queue: 'default' }],
       },
       {
@@ -155,7 +162,7 @@ export default buildConfig({
     ],
     deleteJobOnComplete: true,
     // A serverless instance is frozen between requests, so its cron would never fire reliably.
-    // There netlify/functions/run-payload-jobs.ts calls the jobs endpoint instead.
+    // On Vercel cron-job.org calls the jobs endpoint hourly instead (README "Deployment (Vercel)").
     autoRun: isServerless() ? [] : [{ cron: '*/5 * * * *', queue: 'default' }],
   },
   onInit: async (payload) => {
@@ -181,8 +188,8 @@ export default buildConfig({
       if (lastDeploymentId === deploymentId) return
 
       // Queue on the default queue instead of running inline: this doesn't block startup or the
-      // first request, and the next jobs run (autoRun cron within 5 minutes, or the hourly Netlify
-      // scheduled function) picks it up, including the task's retries if Google fails.
+      // first request, and the next jobs run (autoRun cron within 5 minutes, or the hourly
+      // cron-job.org call on Vercel) picks it up, including the task's retries if Google fails.
       await payload.jobs.queue({
         task: 'syncGoogleCalendar',
         input: {},

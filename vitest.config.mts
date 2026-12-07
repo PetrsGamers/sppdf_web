@@ -8,5 +8,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
     include: ['tests/int/**/*.int.spec.ts'],
+    // The suites share one database, and the Facebook import unpublishes upcoming events that
+    // another suite created, so running the files in parallel made them fail at random.
+    fileParallelism: false,
   },
 })
