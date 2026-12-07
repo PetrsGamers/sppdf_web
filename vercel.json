@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["fra1"],
+  "git": {
+    "deploymentEnabled": { "*": false, "production": true }
+  },
+  "crons": [{ "path": "/api/payload-jobs/run?queue=default", "schedule": "35 4 * * *" }]
+}

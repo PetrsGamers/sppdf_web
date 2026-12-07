@@ -18,8 +18,6 @@ const nextConfig = {
       }),
     ],
   },
-  // Netlify sets COMMIT_REF only in the build; the deploy-once calendar sync in payload.config.ts needs it.
-  env: process.env.COMMIT_REF ? { COMMIT_REF: process.env.COMMIT_REF } : {},
   reactStrictMode: true,
   experimental: {
     // Several root layouts, so unmatched URLs need app/global-not-found.tsx for a styled 404.

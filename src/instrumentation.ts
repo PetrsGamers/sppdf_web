@@ -13,9 +13,9 @@ export async function register() {
 
   // Render dates in the visitors' time zone (containers default to UTC), so server HTML and
   // hydration agree and events near midnight land on the right day. Override with TZ if needed.
-  // AWS Lambda (Netlify) presets TZ=:UTC, which counts as not set.
-  if (!process.env.TZ || process.env.TZ === ':UTC') process.env.TZ = 'Europe/Prague'
-  // Serverless runs jobs through netlify/functions/run-payload-jobs.ts, not a cron.
+  // Vercel reserves TZ and runs functions in UTC, so UTC counts as not set.
+  if (!process.env.TZ || /^:?UTC$/.test(process.env.TZ)) process.env.TZ = 'Europe/Prague'
+  // On Vercel an hourly cron-job.org call runs the jobs instead of this cron.
   if (process.env.NEXT_PHASE === 'phase-production-build' || isServerless()) return
 
   const [{ getPayload }, { default: config }] = await Promise.all([

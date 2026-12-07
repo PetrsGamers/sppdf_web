@@ -23,6 +23,3 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
-
-# Netlify CLI link state
-.netlify
