@@ -2,7 +2,7 @@
 export const siteDefaults = {
   siteName: 'SP-PDF',
   logoUrl: '/logo-sppdf.svg',
-  faviconUrl: '/logo-sppdf.svg',
+  faviconUrl: '/favicon-sppdf.png',
   seo: {
     defaultTitle: 'SP-PDF | Spolek přátel Pedagogické fakulty MUNI',
     defaultDescription:
