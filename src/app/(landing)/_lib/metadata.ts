@@ -67,18 +67,19 @@ export async function buildPageMetadata(seo: PageSeo, path: string): Promise<Met
     seo?.description || settings.seo?.defaultDescription || siteDefaults.seo.defaultDescription
   const image = shareImage(seo?.image) || shareImage(settings.seo?.ogImage)
   const images = image ? [image] : undefined
+  const canonical = new URL(path, process.env.SEO_CANONICAL_URL || getServerSideURL())
 
   return {
     title: { absolute: title },
     description,
-    alternates: { canonical: path },
+    alternates: { canonical },
     openGraph: {
       type: 'website',
       locale: 'cs_CZ',
       siteName,
       title,
       description,
-      url: path,
+      url: canonical,
       images,
     },
     twitter: {
