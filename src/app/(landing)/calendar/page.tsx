@@ -26,17 +26,26 @@ export default async function CalendarPage() {
     collection: 'events',
     sort: 'date',
     where: {
-      and: [{ _status: { equals: 'published' } }, { date: { greater_than_equal: since.toISOString() } }],
+      and: [
+        { _status: { equals: 'published' } },
+        { date: { greater_than_equal: since.toISOString() } },
+      ],
     },
     limit: 0,
     pagination: false,
   })
 
   const calendarPage = await getGlobal('calendar-page')
+  // On staging with a shared database, the production job writes covers to production storage.
+  const coverOrigin =
+    process.env.PAYLOAD_JOBS_DISABLED === 'true' ? process.env.SEO_CANONICAL_URL : undefined
 
-  return <CalendarView
+  return (
+    <CalendarView
       events={eventsData.docs}
+      coverOrigin={coverOrigin}
       texts={calendarPage.texts}
       renderedAt={new Date().toISOString()}
     />
+  )
 }

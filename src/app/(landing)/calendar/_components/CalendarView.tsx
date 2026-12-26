@@ -11,6 +11,7 @@ import { stripEmoji } from '../../_lib/stripEmoji'
 
 type Props = {
   events: Event[]
+  coverOrigin?: string
   texts?: CalendarPage['texts']
   /** Server render time (ISO). The first client render must match the cached HTML exactly. */
   renderedAt: string
@@ -42,7 +43,7 @@ const MONTH_NAMES = [
 
 const DAY_NAMES = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne']
 
-export function CalendarView({ events, texts, renderedAt }: Props) {
+export function CalendarView({ events, coverOrigin, texts, renderedAt }: Props) {
   const academicYearLabel = texts?.academicYearLabel ?? D.academicYearLabel
   const registerButtonLabel = texts?.registerButtonLabel ?? D.registerButtonLabel
   const defaultRegistrationUrl = texts?.defaultRegistrationUrl || D.defaultRegistrationUrl
@@ -262,6 +263,12 @@ export function CalendarView({ events, texts, renderedAt }: Props) {
                   const formattedDate = `${eventDate.getDate()}. ${MONTH_NAMES[eventDate.getMonth()]}`
                   const registrationUrl = event.registrationUrl || defaultRegistrationUrl
                   const image = typeof event.image === 'object' ? event.image : null
+                  const coverUrl = (url: string) => {
+                    if (!coverOrigin || !image?.filename?.startsWith('fb-cover-')) return url
+
+                    const { pathname, search } = new URL(url, coverOrigin)
+                    return new URL(`${pathname}${search}`, coverOrigin).href
+                  }
 
                   return (
                     <div
@@ -277,8 +284,8 @@ export function CalendarView({ events, texts, renderedAt }: Props) {
                         <img
                           alt={image.alt || event.title}
                           className="w-full aspect-[1.91/1] object-cover"
-                          src={image.url}
-                          srcSet={mediaSrcSet(image)}
+                          src={coverUrl(image.url)}
+                          srcSet={mediaSrcSet(image, coverUrl)}
                           sizes="(min-width: 1024px) 40vw, 100vw"
                           loading="lazy"
                         />

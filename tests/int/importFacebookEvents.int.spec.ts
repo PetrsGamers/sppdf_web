@@ -319,6 +319,50 @@ describe('importFacebookEventsHandler', () => {
     expect(imported.docs.map((doc) => doc.facebookEventId)).toEqual([ids.recent])
   })
 
+  it('restores a missing R2 cover variant without replacing the media record', async () => {
+    const graph = graphResponse([fresh, twin, cancelled])
+    vi.stubGlobal('fetch', graph)
+    await run()
+    const {
+      docs: [before],
+    } = await payload.find({
+      collection: 'events',
+      where: { facebookEventId: { equals: ids.fresh } },
+    })
+    const cover = before.image
+    if (!cover || typeof cover !== 'object') throw new Error('Expected the imported cover')
+    const missing = cover.sizes?.thumbnail?.url
+    expect(missing).toBeTruthy()
+
+    const fetch = vi.fn(async (url: string | URL, options?: RequestInit) =>
+      options?.headers && new Headers(options.headers).has('range')
+        ? new Response(null, { status: url === missing ? 404 : 206 })
+        : graph(url),
+    )
+    const update = vi.spyOn(payload, 'update')
+    const oldStorage = process.env.MEDIA_STORAGE
+    vi.stubEnv('MEDIA_STORAGE', 'r2')
+    vi.stubGlobal('fetch', fetch)
+    try {
+      await run()
+
+      expect(fetch).toHaveBeenCalledWith(missing, expect.objectContaining({ cache: 'no-store' }))
+      expect(update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          collection: 'media',
+          id: cover.id,
+          overwriteExistingFiles: true,
+        }),
+      )
+      expect(fetch.mock.calls.filter(([url]) => url === COVER_URL)).toHaveLength(1)
+      const after = await payload.findByID({ collection: 'events', id: before.id })
+      expect(after.image).toMatchObject({ id: cover.id, filename: cover.filename })
+    } finally {
+      update.mockRestore()
+      vi.stubEnv('MEDIA_STORAGE', oldStorage)
+    }
+  })
+
   it('unpublishes events that disappear from Facebook, including linked ones', async () => {
     vi.stubGlobal('fetch', graphResponse([]))
     await run()

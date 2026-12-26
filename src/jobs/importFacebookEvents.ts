@@ -1,6 +1,6 @@
 import type { Payload, PayloadRequest, TaskHandler } from 'payload'
 
-import type { Event } from '@/payload-types'
+import type { Event, Media } from '@/payload-types'
 
 import { findTwin, formatDuration, TIME_ZONE, toSlug } from './eventSources'
 
@@ -165,9 +165,33 @@ function isImportedCover(image: Event['image']): boolean {
   return !image || (typeof image === 'object' && Boolean(image.filename?.startsWith(COVER_PREFIX)))
 }
 
+async function coverFilesMissing(media: Media): Promise<boolean> {
+  if (process.env.MEDIA_STORAGE !== 'r2') return false
+
+  const urls = [media.url, ...Object.values(media.sizes ?? {}).map((size) => size?.url)]
+  const statuses = await Promise.all(
+    urls
+      .filter((url): url is string => Boolean(url))
+      .map(async (url) => {
+        // Payload's file route requires GET. A range request avoids downloading the image.
+        const response = await fetch(url, {
+          headers: { Range: 'bytes=0-0' },
+          cache: 'no-store',
+          signal: AbortSignal.timeout(10_000),
+        })
+        await response.body?.cancel()
+        if (!response.ok && response.status !== 404) {
+          throw new Error(`cover availability check returned ${response.status}`)
+        }
+        return response.status
+      }),
+  )
+  return statuses.includes(404)
+}
+
 /**
- * The event's cover photo as a Media document, downloaded once per Facebook photo id. Failures
- * only cost the picture, never the event.
+ * Reuse the Media document for a Facebook photo, restoring its files when R2 is missing them.
+ * Failures only cost the picture, never the event.
  */
 async function coverMediaId(
   payload: Payload,
@@ -183,13 +207,14 @@ async function coverMediaId(
   try {
     const existing = await payload.find({
       collection: 'media',
-      where: { filename: { like: `${COVER_PREFIX}${cover.id}` } },
+      where: { filename: { like: `${COVER_PREFIX}${cover.id}.` } },
       limit: 1,
       depth: 0,
       req,
     })
-    if (existing.docs[0]) {
-      id = existing.docs[0].id
+    const previous = existing.docs[0]
+    if (previous && !(await coverFilesMissing(previous))) {
+      id = previous.id
     } else {
       const response = await fetch(cover.source)
       const mimetype = response.headers.get('content-type')?.split(';')[0] ?? ''
@@ -198,19 +223,27 @@ async function coverMediaId(
       }
       const data = Buffer.from(await response.arrayBuffer())
       const extension = mimetype.split('/')[1]?.replace('jpeg', 'jpg') || 'jpg'
-      const media = await payload.create({
-        collection: 'media',
-        data: { alt },
+      const upload = {
+        collection: 'media' as const,
         file: {
           data,
           mimetype,
-          name: `${COVER_PREFIX}${cover.id}.${extension}`,
+          name: previous?.filename ?? `${COVER_PREFIX}${cover.id}.${extension}`,
           size: data.length,
         },
         context: { disableRevalidate: true },
         req,
-      })
+      }
+      const media = previous
+        ? await payload.update({
+            ...upload,
+            id: previous.id,
+            data: {},
+            overwriteExistingFiles: true,
+          })
+        : await payload.create({ ...upload, data: { alt } })
       id = media.id
+      if (previous) payload.logger.info(`Facebook import: restored cover for "${alt}"`)
     }
   } catch (error) {
     payload.logger.warn(`Facebook import: no cover image for "${alt}": ${String(error)}`)

@@ -16,7 +16,12 @@ export async function register() {
   // Vercel reserves TZ and runs functions in UTC, so UTC counts as not set.
   if (!process.env.TZ || /^:?UTC$/.test(process.env.TZ)) process.env.TZ = 'Europe/Prague'
   // On Vercel an hourly cron-job.org call runs the jobs instead of this cron.
-  if (process.env.NEXT_PHASE === 'phase-production-build' || isServerless()) return
+  if (
+    process.env.NEXT_PHASE === 'phase-production-build' ||
+    process.env.PAYLOAD_JOBS_DISABLED === 'true' ||
+    isServerless()
+  )
+    return
 
   const [{ getPayload }, { default: config }] = await Promise.all([
     import('payload'),

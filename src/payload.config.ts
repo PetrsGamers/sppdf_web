@@ -115,6 +115,7 @@ export default buildConfig({
   jobs: {
     access: {
       run: ({ req }: { req: PayloadRequest }): boolean => {
+        if (process.env.PAYLOAD_JOBS_DISABLED === 'true') return false
         // Allow logged in users to execute this endpoint (default)
         if (req.user) return true
 
@@ -168,6 +169,7 @@ export default buildConfig({
   onInit: async (payload) => {
     // `next build` also initialises Payload (static generation); never sync from the build.
     if (process.env.NEXT_PHASE === 'phase-production-build') return
+    if (process.env.PAYLOAD_JOBS_DISABLED === 'true') return
     // Set by scripts/migrate.ts.
     if (process.env.SKIP_DEPLOY_CALENDAR_SYNC === 'true') return
 
